@@ -2,17 +2,17 @@
 
 import { useState } from 'react'
 import { PostFormData } from '@/types/posts'
+import { createPost } from '@/app/actions/posts'
 import ImageUpload from './ImageUpload'
 import LoadingSpinner from '../ui/LoadingSpinner'
 
 interface PostFormProps {
-  onSubmit: (data: PostFormData) => Promise<void>
   onCancel?: () => void
   initialData?: Partial<PostFormData>
   className?: string
 }
 
-export default function PostForm({ onSubmit, onCancel, initialData, className = '' }: PostFormProps) {
+export default function PostForm({ onCancel, initialData, className = '' }: PostFormProps) {
   const [formData, setFormData] = useState<PostFormData>({
     content: initialData?.content || '',
     image: initialData?.image || null
@@ -32,9 +32,15 @@ export default function PostForm({ onSubmit, onCancel, initialData, className = 
     setError(null)
 
     try {
-      await onSubmit(formData)
-      // Reset form on success
-      setFormData({ content: '', image: null })
+      const result = await createPost(formData)
+      
+      if (result.success) {
+        // Reset form on success
+        setFormData({ content: '', image: null })
+        // You can add a success message or redirect here
+      } else {
+        setError(result.error || 'Failed to create post')
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create post')
     } finally {
