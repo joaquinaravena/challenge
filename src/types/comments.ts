@@ -5,5 +5,6 @@ export interface Comment {
   content: string;
   image_url: string | null;
   created_at: string;
-  deleted_at: string | null;
+  updated_at?: string;
+  deleted_at?: string;
 }
