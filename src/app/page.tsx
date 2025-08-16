@@ -1,30 +1,109 @@
-import Login from "./components/Login";
+"use client";
+
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Container,
+  Box,
+  Button,
+  Grid,
+  Card,
+  CardContent,
+} from "@mui/material";
 import Link from "next/link";
+import AuthButtons from "./components/AuthButtons";
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto py-8 px-4">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Welcome to Sterling Keep Challenge
-          </h1>
-          <p className="text-xl text-gray-600 mb-8">
-            Sign in to get started or explore the posts
-          </p>
+    <div>
+      <Box
+        sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}
+      >
+        {/* Header */}
+        <AppBar position="static" color="default" elevation={1}>
+          <Toolbar sx={{ justifyContent: "space-between" }}>
+            <Typography variant="h6">Sterling Keep Challenge</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Share & discover content
+            </Typography>
+          </Toolbar>
+        </AppBar>
 
-          <div className="flex justify-center space-x-4">
-            <Link
-              href="/posts"
-              className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-            >
-              View Posts
+        {/* Main */}
+        <Container sx={{ flex: 1, py: 6 }}>
+          <Box textAlign="center" mb={6}>
+            <Typography variant="h4" gutterBottom>
+              Welcome!
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              Sign in to start creating posts, or explore what others have
+              shared.
+            </Typography>
+          </Box>
+
+          {/* Auth */}
+          <Box maxWidth={400} mx="auto" mb={8}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6" align="center" gutterBottom>
+                  Get Started
+                </Typography>
+                <AuthButtons />
+              </CardContent>
+            </Card>
+          </Box>
+
+          {/* Features */}
+          <Grid container spacing={3} mb={6}>
+            <Grid>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    Create Posts
+                  </Typography>
+                  <Typography color="text.secondary">
+                    Share your thoughts and ideas with the community.
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    Explore Content
+                  </Typography>
+                  <Typography color="text.secondary">
+                    Discover posts from other users and find inspiration.
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+
+          {/* CTA */}
+          <Box textAlign="center">
+            <Link href="/posts" style={{ textDecoration: "none" }}>
+              <Button variant="contained" size="large">
+                View Posts
+              </Button>
             </Link>
-          </div>
-        </div>
+          </Box>
+        </Container>
 
-        <Login />
-      </div>
+        {/* Footer */}
+        <Box
+          component="footer"
+          py={3}
+          textAlign="center"
+          bgcolor="background.paper"
+        >
+          <Typography variant="body2" color="text.secondary">
+            © 2024 Sterling Keep Challenge
+          </Typography>
+        </Box>
+      </Box>
     </div>
   );
 }
