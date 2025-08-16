@@ -1,70 +1,81 @@
 import { supabase } from '../client/supabase'
-import type { User, AuthError } from '@supabase/supabase-js'
+import { User, Session, AuthError } from '@supabase/supabase-js'
 
-export interface AuthResponse {
-  user: User | null
-  error: AuthError | null
+export interface AuthUser {
+  id: string
+  email?: string
+  user_metadata?: {
+    full_name?: string
+    avatar_url?: string
+    provider?: string
+  }
+  created_at: string
 }
 
-export const auth = {
-  // Sign up with email and password
-  async signUp(email: string, password: string): Promise<AuthResponse> {
-    if (!supabase) {
-      return { user: null, error: { message: 'Supabase client not initialized', status: 500 } as AuthError }
-    }
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-    })
-    return { user: data.user, error }
-  },
+export interface AuthContextType {
+  user: AuthUser | null
+  session: Session | null
+  loading: boolean
+  signInWithGitHub: () => Promise<{ error: AuthError | null }>
+  signOut: () => Promise<{ error: AuthError | null }>
+  refreshSession: () => Promise<void>
+}
 
-  // Sign in with email and password
-  async signIn(email: string, password: string): Promise<AuthResponse> {
-    if (!supabase) {
-      return { user: null, error: { message: 'Supabase client not initialized', status: 500 } as AuthError }
-    }
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+// GitHub OAuth sign in
+export const signInWithGitHub = async () => {
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`
+      }
     })
-    return { user: data.user, error }
-  },
+    return { error }
+  } catch (error) {
+    return { error: error as AuthError }
+  }
+}
 
-  // Sign out
-  async signOut(): Promise<{ error: AuthError | null }> {
-    if (!supabase) {
-      return { error: { message: 'Supabase client not initialized', status: 500 } as AuthError }
-    }
+// Sign out
+export const signOut = async () => {
+  try {
     const { error } = await supabase.auth.signOut()
     return { error }
-  },
+  } catch (error) {
+    return { error: error as AuthError }
+  }
+}
 
-  // Get current user
-  async getCurrentUser(): Promise<User | null> {
-    if (!supabase) {
-      return null
-    }
+// Get current user
+export const getCurrentUser = async (): Promise<User | null> => {
+  try {
     const { data: { user } } = await supabase.auth.getUser()
     return user
-  },
+  } catch (error) {
+    console.error('Error getting current user:', error)
+    return null
+  }
+}
 
-  // Listen to auth state changes
-  onAuthStateChange(callback: (user: User | null) => void) {
-    if (!supabase) {
-      return { data: { subscription: null }, error: { message: 'Supabase client not initialized', status: 500 } as AuthError }
-    }
-    return supabase.auth.onAuthStateChange((event, session) => {
-      callback(session?.user ?? null)
-    })
-  },
+// Get current session
+export const getCurrentSession = async (): Promise<Session | null> => {
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    return session
+  } catch (error) {
+    console.error('Error getting current session:', error)
+    return null
+  }
+}
 
-  // Reset password
-  async resetPassword(email: string): Promise<{ error: AuthError | null }> {
-    if (!supabase) {
-      return { error: { message: 'Supabase client not initialized', status: 500 } as AuthError }
+// Refresh session
+export const refreshSession = async (): Promise<void> => {
+  try {
+    const { error } = await supabase.auth.refreshSession()
+    if (error) {
+      console.error('Error refreshing session:', error)
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email)
-    return { error }
+  } catch (error) {
+    console.error('Error refreshing session:', error)
   }
 }
