@@ -7,6 +7,11 @@ export default function Footer() {
       py={3}
       textAlign="center"
       bgcolor="background.paper"
+      sx={{
+        mt: "auto",
+        borderTop: 1,
+        borderColor: "divider",
+      }}
     >
       <Typography variant="body2" color="text.secondary">
         © 2025 Sterling Keep

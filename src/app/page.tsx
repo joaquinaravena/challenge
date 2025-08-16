@@ -10,35 +10,13 @@ import {
   CardContent,
 } from "@mui/material";
 import Link from "next/link";
-import AuthButtons from "./components/AuthButtons";
-import Footer from "./components/home/Footer";
-import Header from "./components/home/Header";
+import AuthBox from "./components/home/AuthBox";
 
 export default function Home() {
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Header />
-      {/* Main */}
-      <Container sx={{ flex: 1, py: 6 }}>
-        <Box textAlign="center" mb={6}>
-          <Typography variant="h4" gutterBottom>
-            Welcome!
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Sign in to start creating posts, or explore what others have shared.
-          </Typography>
-        </Box>
-
-        {/* Auth */}
-        <Box maxWidth={400} mx="auto" mb={8}>
-          <Card>
-            <CardContent>
-              <AuthButtons />
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* Features */}
+      <Container>
+        <AuthBox />
         <Grid
           container
           spacing={3}
@@ -80,7 +58,6 @@ export default function Home() {
           </Link>
         </Box>
       </Container>
-      <Footer />
     </Box>
   );
 }
