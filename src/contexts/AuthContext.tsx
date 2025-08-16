@@ -29,7 +29,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const getInitialSession = async () => {
@@ -71,7 +70,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     created_at: user.created_at,
   });
 
-  const handleSignInWithGitHub = async () => {
+  const handleSignInWithGitHub = async (
+    setError: (error: string | null) => void
+  ) => {
     setLoading(true);
     setError(null);
     const { error } = await signInWithGitHub();
@@ -82,7 +83,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     return { error };
   };
 
-  const handleSignOut = async () => {
+  const handleSignOut = async (setError: (error: string | null) => void) => {
     setLoading(true);
     setError(null);
     const { error } = await signOut();
@@ -101,7 +102,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     user,
     session,
     loading,
-    error,
     signInWithGitHub: handleSignInWithGitHub,
     signOut: handleSignOut,
     refreshSession: handleRefreshSession,

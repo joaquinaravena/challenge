@@ -16,9 +16,12 @@ export interface AuthContextType {
   user: AuthUser | null;
   session: Session | null;
   loading: boolean;
-  error: string | null;
-  signInWithGitHub: () => Promise<{ error: AuthError | null }>;
-  signOut: () => Promise<{ error: AuthError | null }>;
+  signInWithGitHub: (
+    setError: (error: string | null) => void
+  ) => Promise<{ error: AuthError | null }>;
+  signOut: (
+    setError: (error: string | null) => void
+  ) => Promise<{ error: AuthError | null }>;
   refreshSession: () => Promise<void>;
 }
 

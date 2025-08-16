@@ -11,18 +11,24 @@ import {
   Alert,
 } from "@mui/material";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import { useState } from "react";
 
 export default function AuthButtons() {
-  const { user, loading, error, signInWithGitHub, signOut } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const { user, loading, signInWithGitHub, signOut } = useAuth();
 
   const handleGitHubLogin = async () => {
-    const { error } = await signInWithGitHub();
-    if (error) console.error("Login failed:", error.message);
+    const { error } = await signInWithGitHub(setError);
+    if (error) {
+      setError(error.message);
+    }
   };
 
   const handleLogout = async () => {
-    const { error } = await signOut();
-    if (error) console.error("Logout failed:", error.message);
+    const { error } = await signOut(setError);
+    if (error) {
+      setError(error.message);
+    }
   };
 
   if (loading) {
@@ -39,7 +45,7 @@ export default function AuthButtons() {
   if (error) {
     return (
       <Alert severity="error">
-        {error}{" "}
+        {error}
         <Button
           color="inherit"
           size="small"
@@ -53,7 +59,12 @@ export default function AuthButtons() {
 
   if (user) {
     return (
-      <Stack direction="row" alignItems="center" spacing={2}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={2}
+      >
         <Stack direction="row" alignItems="center" spacing={1}>
           {user.user_metadata?.avatar_url && (
             <Avatar
@@ -84,13 +95,23 @@ export default function AuthButtons() {
   }
 
   return (
-    <Button
-      variant="contained"
-      color="primary"
-      startIcon={<GitHubIcon />}
-      onClick={handleGitHubLogin}
+    <Stack
+      direction="column"
+      alignItems="center"
+      justifyContent="center"
+      spacing={2}
     >
-      Sign in with GitHub
-    </Button>
+      <Typography variant="h6" align="center" gutterBottom>
+        Get Started
+      </Typography>
+      <Button
+        variant="contained"
+        color="primary"
+        startIcon={<GitHubIcon />}
+        onClick={handleGitHubLogin}
+      >
+        Sign in with GitHub
+      </Button>
+    </Stack>
   );
 }
