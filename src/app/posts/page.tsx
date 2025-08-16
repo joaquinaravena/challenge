@@ -3,7 +3,7 @@
 import { useState } from "react";
 import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
-import { PostFormData, PostWithUser } from "@/types/posts";
+import { PostWithUser } from "@/types/posts";
 import ErrorBoundary from "../components/ui/ErrorBoundary";
 
 // Mock data for demonstration - replace with real data from your database
@@ -51,35 +51,7 @@ export default function PostsPage() {
   const [posts, setPosts] = useState<PostWithUser[]>(mockPosts);
   const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreatePost = async (data: PostFormData) => {
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // Create mock post - replace with real API call
-    const newPost: PostWithUser = {
-      id: Date.now().toString(),
-      user_id: "current-user", // Replace with actual user ID from auth
-      content: data.content,
-      image_url: data.image ? URL.createObjectURL(data.image) : null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      user: {
-        id: "current-user",
-        email: "current@example.com",
-        user_metadata: {
-          full_name: "Current User",
-          avatar_url:
-            "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-        },
-      },
-    };
-
-    setPosts((prev) => [newPost, ...prev]);
-    setIsCreating(false);
-  };
-
   const handleEditPost = (post: PostWithUser) => {
-    // Implement edit functionality
     console.log("Edit post:", post);
   };
 
