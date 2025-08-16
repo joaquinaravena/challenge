@@ -11,11 +11,20 @@ import {
   Alert,
 } from "@mui/material";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AuthButtons() {
   const [error, setError] = useState<string | null>(null);
   const { user, loading, signInWithGitHub, signOut } = useAuth();
+  const router = useRouter();
+
+  // Redirect to /posts when user signs in
+  useEffect(() => {
+    if (user && !loading) {
+      router.push("/posts");
+    }
+  }, [user, loading, router]);
 
   const handleGitHubLogin = async () => {
     const { error } = await signInWithGitHub(setError);
@@ -33,7 +42,7 @@ export default function AuthButtons() {
 
   if (loading) {
     return (
-      <Box display="flex" alignItems="center" gap={1}>
+      <Box display="flex" alignItems="center" gap={1} justifyContent="center">
         <CircularProgress size={20} />
         <Typography variant="body2" color="textSecondary">
           Loading...
@@ -101,13 +110,15 @@ export default function AuthButtons() {
       justifyContent="center"
       spacing={2}
     >
-      <Typography variant="h6" align="center" gutterBottom>
-        Get Started
-      </Typography>
       <Button
         variant="contained"
-        color="primary"
         startIcon={<GitHubIcon />}
+        size="large"
+        sx={{
+          backgroundColor: "#24292e",
+          "&:hover": { backgroundColor: "#000" },
+          borderRadius: 2,
+        }}
         onClick={handleGitHubLogin}
       >
         Sign in with GitHub
