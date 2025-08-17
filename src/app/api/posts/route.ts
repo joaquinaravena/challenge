@@ -5,7 +5,6 @@ export async function GET() {
   try {
     const supabase = createServerSupabaseClient();
 
-    // First, get all posts
     const { data: posts, error: postsError } = await supabase
       .from("posts")
       .select("*")
@@ -15,7 +14,6 @@ export async function GET() {
       return NextResponse.json({ error: postsError.message }, { status: 500 });
     }
 
-    // Then, get all user profiles for the posts
     const userIds = [...new Set(posts.map((post) => post.user_id))];
     const { data: profiles, error: profilesError } = await supabase
       .from("profiles")
@@ -29,12 +27,10 @@ export async function GET() {
       );
     }
 
-    // Create a map of user profiles for quick lookup
     const profilesMap = new Map(
       profiles.map((profile) => [profile.id, profile])
     );
 
-    // Combine posts with user data
     const postsWithUsers = posts.map((post) => {
       const userProfile = profilesMap.get(post.user_id);
       return {
@@ -50,7 +46,6 @@ export async function GET() {
 
     return NextResponse.json(postsWithUsers);
   } catch (error) {
-    console.error("Error in posts API:", error);
     return NextResponse.json(
       { error: "Internal server error", details: String(error) },
       { status: 500 }

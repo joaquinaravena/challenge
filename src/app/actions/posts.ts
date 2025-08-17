@@ -44,7 +44,6 @@ export async function createPost(formData: PostFormData): Promise<void> {
 export async function getPosts(): Promise<PostWithUser[]> {
   const supabase = createServerSupabaseClient();
 
-  // First, get all posts
   const { data: posts, error: postsError } = await supabase
     .from("posts")
     .select("*")
@@ -52,7 +51,6 @@ export async function getPosts(): Promise<PostWithUser[]> {
 
   if (postsError) throw postsError;
 
-  // Then, get all user profiles for the posts
   const userIds = [...new Set(posts.map((post) => post.user_id))];
   const { data: profiles, error: profilesError } = await supabase
     .from("profiles")
@@ -61,10 +59,10 @@ export async function getPosts(): Promise<PostWithUser[]> {
 
   if (profilesError) throw profilesError;
 
-  // Create a map of user profiles for quick lookup
-  const profilesMap = new Map(profiles.map((profile) => [profile.id, profile]));
+  const profilesMap = new Map(
+    profiles?.map((profile) => [profile.id, profile]) || []
+  );
 
-  // Combine posts with user data
   return posts.map((post) => {
     const userProfile = profilesMap.get(post.user_id);
     return {
@@ -82,7 +80,6 @@ export async function getPosts(): Promise<PostWithUser[]> {
 export async function getPost(postId: string): Promise<PostWithUser | null> {
   const supabase = createServerSupabaseClient();
 
-  // First, get the post
   const { data: post, error: postError } = await supabase
     .from("posts")
     .select("*")
@@ -91,7 +88,6 @@ export async function getPost(postId: string): Promise<PostWithUser | null> {
 
   if (postError) throw postError;
 
-  // Then, get the user profile
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("id, full_name, avatar_url, email")
