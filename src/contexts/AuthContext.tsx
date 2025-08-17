@@ -10,7 +10,7 @@ import {
   signOut,
   refreshSession,
 } from "@/supabase/auth/auth";
-import { profileManager } from "@/supabase/db/queries";
+import { syncUserProfile } from "@/app/actions/profiles";
 import { toast } from "react-toastify";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,17 +32,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Function to sync user profile with database
-  const syncUserProfile = async (user: User) => {
+  // Function to sync user profile with database using server action
+  const syncUserProfileData = async (user: User) => {
     try {
-      const { error } = await profileManager.upsertProfile(user.id, {
+      const result = await syncUserProfile(user.id, {
         full_name: user.user_metadata?.full_name || user.user_metadata?.name,
         avatar_url: user.user_metadata?.avatar_url,
         email: user.email,
       });
 
-      if (error) {
-        console.error("Error syncing user profile:", error);
+      if (!result.success) {
+        console.error("Error syncing user profile:", result.error);
       }
     } catch (error) {
       console.error("Error syncing user profile:", error);
@@ -57,7 +57,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         } = await supabase.auth.getSession();
         setSession(session);
         if (session?.user) {
-          await syncUserProfile(session.user);
+          await syncUserProfileData(session.user);
           setUser(transformUser(session.user));
         } else {
           setUser(null);
@@ -79,7 +79,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (session?.user) {
         // Sync profile on sign in
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-          await syncUserProfile(session.user);
+          await syncUserProfileData(session.user);
         }
         setUser(transformUser(session.user));
       } else {
