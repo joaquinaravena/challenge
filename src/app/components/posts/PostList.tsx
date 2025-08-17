@@ -57,6 +57,7 @@ export default function PostList({
           showLink={true}
         />
       ))}
+      {/* TODO: Implement load more posts with pagination */}
       {hasMore && (
         <Box textAlign="center" py={2}>
           <Button variant="outlined" onClick={onLoadMore} disabled={isLoading}>
