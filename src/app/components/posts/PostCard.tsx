@@ -14,7 +14,7 @@ import {
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import Link from "next/link";
-import Comments from "../comments/Comments";
+import CommentsList from "../comments/CommentsList";
 
 interface PostCardProps {
   post: PostWithUser;
@@ -110,19 +110,19 @@ export default function PostCard({
           </Box>
         )}
 
-        {/* Show comments preview when in link mode */}
-        {showLink && (
-          <>
-            <Divider sx={{ my: 2 }} />
-            <Box>
-              <Comments
-                postId={post.id}
-                preview={true}
-                maxPreviewComments={2}
-              />
-            </Box>
-          </>
-        )}
+                  {/* Show comments preview when in link mode */}
+          {showLink && (
+            <>
+              <Divider sx={{ my: 2 }} />
+              <Box>
+                <CommentsList
+                  postId={post.id}
+                  preview={true}
+                  maxPreviewComments={2}
+                />
+              </Box>
+            </>
+          )}
       </CardContent>
     </Card>
   );

@@ -98,13 +98,7 @@ export default function PostPage() {
         showLink={false}
       />
 
-      <Divider sx={{ my: 4 }} />
-      <Box>
-        <Typography variant="h6" gutterBottom>
-          Comments
-        </Typography>
-        <Comments postId={post.id} preview={false} />
-      </Box>
+      <Comments postId={post.id} preview={false} showTitle={true} />
     </Box>
   );
 }
