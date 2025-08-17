@@ -8,7 +8,6 @@ import { Box, Button, Divider, Stack, Typography } from "@mui/material";
 import { deletePost } from "../actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "react-toastify";
-import { supabase } from "@/supabase/client/supabase";
 
 export default function PostsPage() {
   const { user } = useAuth();
@@ -17,22 +16,11 @@ export default function PostsPage() {
 
   // Helper function to get posts
   const getPosts = async (): Promise<PostWithUser[]> => {
-    const { data, error } = await supabase
-      .from("posts")
-      .select("*, profiles(id, full_name, avatar_url)")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    return data.map((post) => ({
-      ...post,
-      user: {
-        id: post.user_id,
-        full_name: post.profiles?.full_name,
-        avatar_url: post.profiles?.avatar_url,
-        email: post.profiles?.email,
-      },
-    }));
+    const response = await fetch("/api/posts");
+    if (!response.ok) {
+      throw new Error("Failed to fetch posts");
+    }
+    return response.json();
   };
 
   const fetchPosts = async () => {

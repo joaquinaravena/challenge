@@ -5,14 +5,7 @@ import { useParams } from "next/navigation";
 import { PostWithUser } from "@/types/posts";
 import { deletePost } from "@/app/actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/supabase/client/supabase";
-import {
-  Box,
-  Typography,
-  CircularProgress,
-  Alert,
-  Divider,
-} from "@mui/material";
+import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import PostCard from "@/app/components/posts/PostCard";
 import Comments from "@/app/components/comments/Comments";
 import { toast } from "react-toastify";
@@ -26,22 +19,14 @@ export default function PostPage() {
 
   // Helper function to get a single post
   const getPost = async (postId: string): Promise<PostWithUser | null> => {
-    const { data, error } = await supabase
-      .from("posts")
-      .select("*, profiles(id, full_name, avatar_url)")
-      .eq("id", postId)
-      .single();
-
-    if (error) throw error;
-
-    return {
-      ...data,
-      user: {
-        id: data.profiles?.id,
-        full_name: data.profiles?.full_name,
-        avatar_url: data.profiles?.avatar_url,
-      },
-    };
+    const response = await fetch(`/api/posts/${postId}`);
+    if (!response.ok) {
+      if (response.status === 404) {
+        return null;
+      }
+      throw new Error("Failed to fetch post");
+    }
+    return response.json();
   };
 
   useEffect(() => {

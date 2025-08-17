@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { Box, Typography, CircularProgress, Chip, Avatar } from "@mui/material";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
-import { supabase } from "@/supabase/client/supabase";
 import { Comment } from "@/types/comments";
 
 interface CommentsListProps {
@@ -24,13 +23,12 @@ export default function CommentsList({
   useEffect(() => {
     const fetchComments = async () => {
       try {
-        const { data, error } = await supabase
-          .from("comments")
-          .select("*")
-          .eq("post_id", postId);
-
-        if (error) throw error;
-        setComments(data || []);
+        const response = await fetch(`/api/posts/${postId}/comments`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch comments");
+        }
+        const data = await response.json();
+        setComments(data);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to fetch comments"
