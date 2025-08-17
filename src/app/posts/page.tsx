@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
 import { PostWithUser } from "@/types/posts";
-import { Box, Button, Divider, Typography } from "@mui/material";
+import { Box, Button, Divider, Typography, Alert } from "@mui/material";
 import { deletePost } from "../actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 export default function PostsPage() {
   const { user } = useAuth();
+  const router = useRouter();
   const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -57,10 +59,42 @@ export default function PostsPage() {
             <Typography variant="body1" color="text.secondary" gutterBottom>
               Share your thoughts and ideas with the community
             </Typography>
+            {!user && (
+              <Alert severity="warning" sx={{ mt: 2 }}>
+                To create posts and join the conversation, you need to sign in
+                to your account.
+                <Button
+                  variant="contained"
+                  size="small"
+                  onClick={() => router.push("/")}
+                  sx={{
+                    ml: 2,
+                    bgcolor: "error.main",
+                    color: "white",
+                    fontWeight: 600,
+                    px: 2,
+                    py: 0.5,
+                    borderRadius: 2,
+                    textTransform: "none",
+                    boxShadow: "0 4px 15px rgba(255, 68, 68, 0.3)",
+                    "&:hover": {
+                      bgcolor: "error.dark",
+                      boxShadow: "0 6px 20px rgba(255, 68, 68, 0.4)",
+                      transform: "translateY(-2px)",
+                    },
+                    transition: "all 0.3s ease",
+                  }}
+                >
+                  Sign In Now
+                </Button>
+              </Alert>
+            )}
           </Box>
-          <Button variant="contained" onClick={() => setIsCreating(true)}>
-            New Post
-          </Button>
+          {user && (
+            <Button variant="contained" onClick={() => setIsCreating(true)}>
+              New Post
+            </Button>
+          )}
         </Box>
       )}
 
