@@ -59,15 +59,22 @@ export async function getPosts(): Promise<PostWithUser[]> {
   }));
 }
 
-export async function getPost(postId: string): Promise<Post | null> {
+export async function getPost(postId: string): Promise<PostWithUser | null> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from("posts")
-    .select("*")
+    .select("*, profiles(id, full_name, avatar_url)")
     .eq("id", postId)
     .single();
   if (error) throw error;
-  return data;
+  return {
+    ...data,
+    user: {
+      id: data.profiles?.id,
+      full_name: data.profiles?.full_name,
+      avatar_url: data.profiles?.avatar_url,
+    },
+  };
 }
 
 export async function deletePost(postId: string): Promise<{ error?: string }> {
