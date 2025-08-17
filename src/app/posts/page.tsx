@@ -14,17 +14,14 @@ export default function PostsPage() {
   const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
 
+  const fetchPosts = async () => {
+    const posts = await getPosts();
+    setPosts(posts);
+  };
+
   useEffect(() => {
-    const fetchPosts = async () => {
-      const posts = await getPosts();
-      setPosts(posts);
-    };
     fetchPosts();
   }, []);
-
-  const handleEditPost = (post: PostWithUser) => {
-    console.log("Edit post:", post);
-  };
 
   const handleDeletePost = async (postId: string) => {
     const { error } = await deletePost(postId);
@@ -55,7 +52,13 @@ export default function PostsPage() {
 
       {isCreating && (
         <Box mb={3} mt={3}>
-          <PostForm onCancel={() => setIsCreating(false)} />
+          <PostForm
+            onCancel={() => setIsCreating(false)}
+            onSuccess={() => {
+              setIsCreating(false);
+              fetchPosts();
+            }}
+          />
         </Box>
       )}
 
@@ -66,7 +69,6 @@ export default function PostsPage() {
       </Typography>
       <PostList
         posts={posts}
-        onEdit={handleEditPost}
         onDelete={handleDeletePost}
         currentUserId={user?.id || ""}
       />
