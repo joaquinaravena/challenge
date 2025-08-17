@@ -13,9 +13,7 @@ import {
   Chip,
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { formatInTimeZone } from "date-fns-tz";
-import { formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
+import { formatLocalTime } from "@/helpers/FormatLocalTime";
 
 interface PostListProps {
   posts: PostWithUser[];
@@ -37,13 +35,6 @@ export default function PostList({
   hasMore,
   onLoadMore,
 }: PostListProps) {
-  const buenosAiresTime = (post: PostWithUser) =>
-    formatInTimeZone(
-      new Date(post.created_at),
-      "America/Argentina/Buenos_Aires",
-      "yyyy-MM-dd HH:mm:ss"
-    );
-
   if (isLoading) {
     return (
       <Box textAlign="center" py={6}>
@@ -91,10 +82,7 @@ export default function PostList({
                   {post.user.full_name || post.user.email || "Anonymous"}
                 </Typography>
                 <Chip
-                  label={formatDistanceToNow(new Date(buenosAiresTime(post)), {
-                    locale: es,
-                    addSuffix: true,
-                  })}
+                  label={formatLocalTime(post.created_at)}
                   size="small"
                   variant="outlined"
                   sx={{ fontSize: "0.75rem" }}
