@@ -6,13 +6,16 @@ import {
   Typography,
   Button,
   IconButton,
-  List,
   CircularProgress,
-  ListItem,
-  ListItemText,
+  Card,
+  CardContent,
+  CardMedia,
+  Chip,
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import EditIcon from "@mui/icons-material/Edit";
+import { formatInTimeZone } from "date-fns-tz";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 interface PostListProps {
   posts: PostWithUser[];
@@ -28,13 +31,19 @@ interface PostListProps {
 export default function PostList({
   posts,
   isLoading = false,
-  onEdit,
   onDelete,
   currentUserId,
   className = "",
   hasMore,
   onLoadMore,
 }: PostListProps) {
+  const buenosAiresTime = (post: PostWithUser) =>
+    formatInTimeZone(
+      new Date(post.created_at),
+      "America/Argentina/Buenos_Aires",
+      "yyyy-MM-dd HH:mm:ss"
+    );
+
   if (isLoading) {
     return (
       <Box textAlign="center" py={6}>
@@ -42,7 +51,6 @@ export default function PostList({
       </Box>
     );
   }
-
   if (posts.length === 0 && !isLoading) {
     return (
       <Box textAlign="center" py={6}>
@@ -55,28 +63,79 @@ export default function PostList({
       </Box>
     );
   }
-
   return (
-    <List className={className}>
+    <Box
+      className={className}
+      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+    >
       {posts.map((post) => (
-        <ListItem key={post.id} divider>
-          <ListItemText
-            primary={post.user.user_metadata?.full_name}
-            secondary={post.content}
-          />
-          {currentUserId === post.user_id && (
-            <Box sx={{ display: "flex", gap: 1 }}>
-              <IconButton edge="end" onClick={() => onEdit?.(post)}>
-                <EditIcon />
-              </IconButton>
-              <IconButton edge="end" onClick={() => onDelete?.(post.id)}>
-                <DeleteOutlineIcon />
-              </IconButton>
+        <Card
+          key={post.id}
+          variant="outlined"
+          sx={{
+            minHeight: post.image_url ? 400 : 200,
+            maxHeight: post.image_url ? 600 : 300,
+          }}
+        >
+          <CardContent>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                mb: 1,
+              }}
+            >
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {post.user.full_name || post.user.email || "Anonymous"}
+                </Typography>
+                <Chip
+                  label={formatDistanceToNow(new Date(buenosAiresTime(post)), {
+                    locale: es,
+                    addSuffix: true,
+                  })}
+                  size="small"
+                  variant="outlined"
+                  sx={{ fontSize: "0.75rem" }}
+                />
+              </Box>
+              {currentUserId === post.user_id && (
+                <Box sx={{ display: "flex", gap: 1 }}>
+                  <IconButton size="small" onClick={() => onDelete?.(post.id)}>
+                    <DeleteOutlineIcon />
+                  </IconButton>
+                </Box>
+              )}
             </Box>
-          )}
-        </ListItem>
-      ))}
 
+            <Typography variant="body1" sx={{ mb: post.image_url ? 2 : 0 }}>
+              {post.content}
+            </Typography>
+
+            {post.image_url && (
+              <Box sx={{ mt: 2 }}>
+                <CardMedia
+                  component="img"
+                  image={post.image_url}
+                  alt="Post image"
+                  sx={{
+                    width: "100%",
+                    maxHeight: 300,
+                    objectFit: "contain",
+                    borderRadius: 1,
+                    cursor: "pointer",
+                    backgroundColor: "rgba(0, 0, 0, 0.04)",
+                  }}
+                  onClick={() =>
+                    post.image_url && window.open(post.image_url, "_blank")
+                  }
+                />
+              </Box>
+            )}
+          </CardContent>
+        </Card>
+      ))}
       {hasMore && (
         <Box textAlign="center" py={2}>
           <Button variant="outlined" onClick={onLoadMore} disabled={isLoading}>
@@ -84,6 +143,6 @@ export default function PostList({
           </Button>
         </Box>
       )}
-    </List>
+    </Box>
   );
 }
