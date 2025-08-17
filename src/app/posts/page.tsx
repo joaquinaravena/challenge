@@ -42,16 +42,26 @@ export default function PostsPage() {
       <Typography variant="h4" fontWeight="bold" gutterBottom>
         Posts
       </Typography>
-      <Typography variant="body1" color="text.secondary" gutterBottom>
-        Share your thoughts and ideas with the community
-      </Typography>
 
       {!isCreating && (
-        <Stack direction="row" spacing={2} mb={3}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            mb: 3,
+            flexDirection: { xs: "column", sm: "row" },
+            alignItems: { xs: "stretch", sm: "flex-end" },
+          }}
+        >
+          <Box sx={{ flex: 1 }}>
+            <Typography variant="body1" color="text.secondary" gutterBottom>
+              Share your thoughts and ideas with the community
+            </Typography>
+          </Box>
           <Button variant="contained" onClick={() => setIsCreating(true)}>
             New Post
           </Button>
-        </Stack>
+        </Box>
       )}
 
       {isCreating && (
