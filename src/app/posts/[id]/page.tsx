@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { PostWithUser } from "@/types/posts";
 import { deletePost } from "@/app/actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
-import { Box, Typography, CircularProgress, Alert } from "@mui/material";
+import {
+  Box,
+  Typography,
+  CircularProgress,
+  Alert,
+  IconButton,
+} from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PostCard from "@/app/components/posts/PostCard";
 import Comments from "@/app/components/comments/Comments";
 import CommentForm from "@/app/components/comments/CommentForm";
@@ -13,6 +20,7 @@ import { toast } from "react-toastify";
 
 export default function PostPage() {
   const params = useParams();
+  const router = useRouter();
   const { user } = useAuth();
   const [post, setPost] = useState<PostWithUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -94,9 +102,14 @@ export default function PostPage() {
 
   return (
     <Box sx={{ maxWidth: 800, mx: "auto", p: 3 }}>
-      <Typography variant="h4" fontWeight="bold" gutterBottom>
-        Post
-      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
+        <IconButton onClick={() => router.push("/posts")}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h4" fontWeight="bold">
+          Post
+        </Typography>
+      </Box>
 
       <PostCard
         post={post}
