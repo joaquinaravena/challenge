@@ -10,6 +10,7 @@ import {
   signOut,
   refreshSession,
 } from "@/supabase/auth/auth";
+import { profileManager } from "@/supabase/db/queries";
 import { toast } from "react-toastify";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -31,6 +32,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Function to sync user profile with database
+  const syncUserProfile = async (user: User) => {
+    try {
+      const { error } = await profileManager.upsertProfile(user.id, {
+        full_name: user.user_metadata?.full_name || user.user_metadata?.name,
+        avatar_url: user.user_metadata?.avatar_url,
+        email: user.email,
+      });
+
+      if (error) {
+        console.error("Error syncing user profile:", error);
+      }
+    } catch (error) {
+      console.error("Error syncing user profile:", error);
+    }
+  };
+
   useEffect(() => {
     const getInitialSession = async () => {
       try {
@@ -38,7 +56,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           data: { session },
         } = await supabase.auth.getSession();
         setSession(session);
-        setUser(session?.user ? transformUser(session.user) : null);
+        if (session?.user) {
+          await syncUserProfile(session.user);
+          setUser(transformUser(session.user));
+        } else {
+          setUser(null);
+        }
       } catch (error) {
         console.error("Error getting initial session:", error);
       } finally {
@@ -51,9 +74,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       setSession(session);
-      setUser(session?.user ? transformUser(session.user) : null);
+      if (session?.user) {
+        // Sync profile on sign in
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+          await syncUserProfile(session.user);
+        }
+        setUser(transformUser(session.user));
+      } else {
+        setUser(null);
+      }
       setLoading(false);
     });
 
@@ -64,7 +95,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     id: user.id,
     email: user.email || undefined,
     user_metadata: {
-      full_name: user.user_metadata?.full_name,
+      full_name: user.user_metadata?.full_name || user.user_metadata?.name,
       avatar_url: user.user_metadata?.avatar_url,
       provider: user.user_metadata?.provider,
     },
