@@ -7,12 +7,43 @@ import { Comment } from "@/types/comments";
 
 export async function getComments(postId: string): Promise<Comment[]> {
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
+
+  const { data: comments, error: commentsError } = await supabase
     .from("comments")
     .select("*")
-    .eq("post_id", postId);
-  if (error) throw error;
-  return data;
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true });
+
+  if (commentsError) throw commentsError;
+
+  if (!comments || comments.length === 0) {
+    return [];
+  }
+
+  const userIds = [...new Set(comments.map((comment) => comment.user_id))];
+  const { data: profiles, error: profilesError } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, email")
+    .in("id", userIds);
+
+  if (profilesError) throw profilesError;
+
+  const profilesMap = new Map(
+    profiles?.map((profile) => [profile.id, profile]) || []
+  );
+
+  return comments.map((comment) => {
+    const userProfile = profilesMap.get(comment.user_id);
+    return {
+      ...comment,
+      user: {
+        id: comment.user_id,
+        full_name: userProfile?.full_name || null,
+        avatar_url: userProfile?.avatar_url || null,
+        email: userProfile?.email || null,
+      },
+    };
+  });
 }
 
 export async function addComment(
@@ -26,19 +57,36 @@ export async function addComment(
   let imageUrl: string | null = null;
   if (file) {
     const { success, url, error: uploadError } = await uploadImage(file);
-    if (uploadError) throw uploadError;
-    if (!success) throw new Error("Failed to upload image");
+
+    if (uploadError) {
+      throw new Error(`Failed to upload image: ${uploadError}`);
+    }
+
+    if (!success) {
+      throw new Error("Failed to upload image");
+    }
+
     imageUrl = url || null;
   }
 
-  const { error } = await supabase.from("comments").insert({
+  const commentData: {
+    post_id: string;
+    user_id: string;
+    content: string;
+    image_url?: string | null;
+  } = {
     post_id: postId,
     user_id: userId,
     content,
     image_url: imageUrl || null,
-  });
+  };
 
-  if (error) throw error;
+  const { error } = await supabase.from("comments").insert(commentData);
 
-  revalidatePath(`/post/${postId}`);
+  if (error) {
+    throw error;
+  }
+
+  revalidatePath(`/posts/${postId}`);
+  revalidatePath("/posts");
 }
