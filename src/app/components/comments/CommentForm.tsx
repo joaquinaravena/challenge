@@ -29,6 +29,7 @@ export default function CommentForm({
   const [image, setImage] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetImage, setResetImage] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +74,10 @@ export default function CommentForm({
       toast.success("Comment added successfully!");
       setContent("");
       setImage(null);
+      setResetImage(true);
       onCommentAdded?.();
+
+      setTimeout(() => setResetImage(false), 100);
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : "Failed to add comment";
@@ -137,7 +141,7 @@ export default function CommentForm({
         </Box>
 
         <Box mb={2}>
-          <ImageUpload onImageChange={handleImageChange} />
+          <ImageUpload onImageChange={handleImageChange} reset={resetImage} />
         </Box>
 
         {error && (
