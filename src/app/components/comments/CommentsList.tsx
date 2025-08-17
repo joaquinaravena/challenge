@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Box, Typography, CircularProgress, Chip, Avatar } from "@mui/material";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import { supabase } from "@/supabase/client/supabase";
@@ -21,25 +21,27 @@ export default function CommentsList({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchComments = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from("comments")
-        .select("*")
-        .eq("post_id", postId);
-
-      if (error) throw error;
-      setComments(data || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch comments");
-    } finally {
-      setLoading(false);
-    }
-  }, [postId]);
-
   useEffect(() => {
+    const fetchComments = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("comments")
+          .select("*")
+          .eq("post_id", postId);
+
+        if (error) throw error;
+        setComments(data || []);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch comments"
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchComments();
-  }, [fetchComments]);
+  }, [postId]);
 
   if (loading) {
     return (

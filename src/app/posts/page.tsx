@@ -5,14 +5,35 @@ import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
 import { PostWithUser } from "@/types/posts";
 import { Box, Button, Divider, Stack, Typography } from "@mui/material";
-import { deletePost, getPosts } from "../actions/posts";
+import { deletePost } from "../actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "react-toastify";
+import { supabase } from "@/supabase/client/supabase";
 
 export default function PostsPage() {
   const { user } = useAuth();
   const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
+
+  // Helper function to get posts
+  const getPosts = async (): Promise<PostWithUser[]> => {
+    const { data, error } = await supabase
+      .from("posts")
+      .select("*, profiles(id, full_name, avatar_url)")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    return data.map((post) => ({
+      ...post,
+      user: {
+        id: post.user_id,
+        full_name: post.profiles?.full_name,
+        avatar_url: post.profiles?.avatar_url,
+        email: post.profiles?.email,
+      },
+    }));
+  };
 
   const fetchPosts = async () => {
     const posts = await getPosts();

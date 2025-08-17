@@ -15,6 +15,27 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import Link from "next/link";
 import CommentsList from "../comments/CommentsList";
+import { supabase } from "@/supabase/client/supabase";
+
+// Helper function to get a single post
+const getPost = async (postId: string): Promise<PostWithUser | null> => {
+  const { data, error } = await supabase
+    .from("posts")
+    .select("*, profiles(id, full_name, avatar_url)")
+    .eq("id", postId)
+    .single();
+
+  if (error) throw error;
+
+  return {
+    ...data,
+    user: {
+      id: data.profiles?.id,
+      full_name: data.profiles?.full_name,
+      avatar_url: data.profiles?.avatar_url,
+    },
+  };
+};
 
 interface PostCardProps {
   post: PostWithUser;
@@ -110,19 +131,19 @@ export default function PostCard({
           </Box>
         )}
 
-                  {/* Show comments preview when in link mode */}
-          {showLink && (
-            <>
-              <Divider sx={{ my: 2 }} />
-              <Box>
-                <CommentsList
-                  postId={post.id}
-                  preview={true}
-                  maxPreviewComments={2}
-                />
-              </Box>
-            </>
-          )}
+        {/* Show comments preview when in link mode */}
+        {showLink && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <Box>
+              <CommentsList
+                postId={post.id}
+                preview={true}
+                maxPreviewComments={2}
+              />
+            </Box>
+          </>
+        )}
       </CardContent>
     </Card>
   );

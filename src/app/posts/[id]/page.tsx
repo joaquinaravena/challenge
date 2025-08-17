@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { PostWithUser } from "@/types/posts";
-import { deletePost, getPost } from "@/app/actions/posts";
+import { deletePost } from "@/app/actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/supabase/client/supabase";
 import {
   Box,
   Typography,
@@ -22,6 +23,26 @@ export default function PostPage() {
   const [post, setPost] = useState<PostWithUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Helper function to get a single post
+  const getPost = async (postId: string): Promise<PostWithUser | null> => {
+    const { data, error } = await supabase
+      .from("posts")
+      .select("*, profiles(id, full_name, avatar_url)")
+      .eq("id", postId)
+      .single();
+
+    if (error) throw error;
+
+    return {
+      ...data,
+      user: {
+        id: data.profiles?.id,
+        full_name: data.profiles?.full_name,
+        avatar_url: data.profiles?.avatar_url,
+      },
+    };
+  };
 
   useEffect(() => {
     const fetchPost = async () => {
