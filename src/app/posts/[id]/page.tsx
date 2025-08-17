@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import PostCard from "@/app/components/posts/PostCard";
 import Comments from "@/app/components/comments/Comments";
+import CommentForm from "@/app/components/comments/CommentForm";
 import { toast } from "react-toastify";
 
 export default function PostPage() {
@@ -16,8 +17,8 @@ export default function PostPage() {
   const [post, setPost] = useState<PostWithUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [commentKey, setCommentKey] = useState(0); // For refreshing comments
 
-  // Helper function to get a single post
   const getPost = async (postId: string): Promise<PostWithUser | null> => {
     const response = await fetch(`/api/posts/${postId}`);
     if (!response.ok) {
@@ -104,7 +105,19 @@ export default function PostPage() {
         showLink={false}
       />
 
-      <Comments postId={post.id} preview={false} showTitle={true} />
+      <CommentForm
+        postId={post.id}
+        onCommentAdded={() => {
+          setCommentKey((prev) => prev + 1);
+        }}
+      />
+
+      <Comments
+        key={commentKey}
+        postId={post.id}
+        preview={false}
+        showTitle={true}
+      />
     </Box>
   );
 }
