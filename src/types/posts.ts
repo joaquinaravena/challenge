@@ -5,7 +5,6 @@ export interface Post {
   image_url: string | null;
   created_at: string;
   updated_at?: string;
-  deleted_at?: string;
 }
 
 export interface CreatePostData {
@@ -23,9 +22,7 @@ export interface PostWithUser extends Post {
   user: {
     id: string;
     email?: string;
-    user_metadata?: {
-      full_name?: string;
-      avatar_url?: string;
-    };
+    full_name?: string;
+    avatar_url?: string;
   };
 }
