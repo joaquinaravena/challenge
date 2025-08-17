@@ -14,18 +14,13 @@ export default function PostsPage() {
   const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
 
-  // Helper function to get posts
-  const getPosts = async (): Promise<PostWithUser[]> => {
+  const fetchPosts = async () => {
     const response = await fetch("/api/posts");
     if (!response.ok) {
       throw new Error("Failed to fetch posts");
     }
-    return response.json();
-  };
-
-  const fetchPosts = async () => {
-    const posts = await getPosts();
-    setPosts(posts);
+    const data = await response.json();
+    setPosts(data);
   };
 
   useEffect(() => {
