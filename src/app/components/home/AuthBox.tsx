@@ -1,5 +1,4 @@
-import { Box, Card, CardContent, Typography, Button } from "@mui/material";
-import GitHubIcon from "@mui/icons-material/GitHub";
+import { Box, Card, CardContent, Typography } from "@mui/material";
 import AuthButtons from "../AuthButtons";
 
 export default function AuthBox() {
