@@ -1,46 +1,54 @@
-'use client'
+"use client";
 
-import { PostWithUser } from '@/types/posts'
-import { formatDistanceToNow } from 'date-fns'
-import Image from 'next/image'
+import { PostWithUser } from "@/types/posts";
+import { formatDistanceToNow } from "date-fns";
+import Image from "next/image";
 
 interface PostCardProps {
-  post: PostWithUser
-  onEdit?: (post: PostWithUser) => void
-  onDelete?: (postId: string) => void
-  isOwner?: boolean
-  className?: string
+  post: PostWithUser;
+  onEdit?: (post: PostWithUser) => void;
+  onDelete?: (postId: string) => void;
+  isOwner?: boolean;
+  className?: string;
 }
 
-export default function PostCard({ post, onEdit, onDelete, isOwner = false, className = '' }: PostCardProps) {
+export default function PostCard({
+  post,
+  onEdit,
+  onDelete,
+  isOwner = false,
+  className = "",
+}: PostCardProps) {
   const handleEdit = () => {
-    if (onEdit) onEdit(post)
-  }
+    if (onEdit) onEdit(post);
+  };
 
   const handleDelete = () => {
-    if (onDelete && confirm('Are you sure you want to delete this post?')) {
-      onDelete(post.id)
+    if (onDelete && confirm("Are you sure you want to delete this post?")) {
+      onDelete(post.id);
     }
-  }
+  };
 
   const formatDate = (dateString: string) => {
     try {
-      return formatDistanceToNow(new Date(dateString), { addSuffix: true })
+      return formatDistanceToNow(new Date(dateString), { addSuffix: true });
     } catch {
-      return 'Unknown time'
+      return "Unknown time";
     }
-  }
+  };
 
   const getUserDisplayName = () => {
-    return post.user.user_metadata?.full_name || post.user.email || 'Unknown User'
-  }
+    return post.user.full_name || post.user.email || "Unknown User";
+  };
 
   const getUserAvatar = () => {
-    return post.user.user_metadata?.avatar_url || '/default-avatar.png'
-  }
+    return post.user.avatar_url || "/default-avatar.png";
+  };
 
   return (
-    <div className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden ${className}`}>
+    <div
+      className={`bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden ${className}`}
+    >
       {/* Post Header */}
       <div className="px-6 py-4 border-b border-gray-100">
         <div className="flex items-center space-x-3">
@@ -51,8 +59,8 @@ export default function PostCard({ post, onEdit, onDelete, isOwner = false, clas
             height={40}
             className="w-10 h-10 rounded-full object-cover bg-gray-200"
             onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.src = '/default-avatar.png'
+              const target = e.target as HTMLImageElement;
+              target.src = "/default-avatar.png";
             }}
           />
           <div className="flex-1 min-w-0">
@@ -70,8 +78,18 @@ export default function PostCard({ post, onEdit, onDelete, isOwner = false, clas
                 className="text-gray-400 hover:text-gray-600 transition-colors p-1"
                 title="Edit post"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
                 </svg>
               </button>
               <button
@@ -79,8 +97,18 @@ export default function PostCard({ post, onEdit, onDelete, isOwner = false, clas
                 className="text-gray-400 hover:text-red-600 transition-colors p-1"
                 title="Delete post"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
                 </svg>
               </button>
             </div>
@@ -119,5 +147,5 @@ export default function PostCard({ post, onEdit, onDelete, isOwner = false, clas
         </div>
       </div>
     </div>
-  )
+  );
 }
