@@ -16,11 +16,16 @@ import {
 
 interface PostFormProps {
   onCancel?: () => void;
+  onSuccess?: () => void;
   initialData?: Partial<PostFormData>;
   className?: string;
 }
 
-export default function PostForm({ onCancel, initialData }: PostFormProps) {
+export default function PostForm({
+  onCancel,
+  onSuccess,
+  initialData,
+}: PostFormProps) {
   const { user } = useAuth();
 
   const [formData, setFormData] = useState<PostFormData>({
@@ -49,6 +54,9 @@ export default function PostForm({ onCancel, initialData }: PostFormProps) {
         content: "",
         image: null,
       });
+      if (onSuccess) {
+        onSuccess();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create post");
     } finally {
