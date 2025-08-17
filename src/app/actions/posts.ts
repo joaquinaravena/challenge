@@ -66,3 +66,10 @@ export async function getPost(postId: string): Promise<Post | null> {
   if (error) throw error;
   return data;
 }
+
+export async function deletePost(postId: string): Promise<{ error?: string }> {
+  const supabase = createServerSupabaseClient();
+  const { error } = await supabase.from("posts").delete().eq("id", postId);
+  revalidatePath("/posts");
+  return { error: error?.message || undefined };
+}
