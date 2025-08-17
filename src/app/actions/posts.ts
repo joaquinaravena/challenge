@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { uploadImage } from "./upload";
 import { PostFormData } from "@/types/posts";
+import { createServerSupabaseClient } from "@/supabase";
 
 export interface Post {
   id: string;
@@ -20,57 +21,25 @@ export interface CreatePostResult {
   error?: string;
 }
 
-/**
- * Mocked function to create a new post
- * In production, this would save to Supabase database
- */
-export async function createPost(
-  formData: PostFormData
-): Promise<CreatePostResult> {
-  try {
-    let imageUrl: string | undefined;
-
-    // Handle image upload if present
-    if (formData.image) {
-      const uploadResult = await uploadImage(formData.image);
-      if (!uploadResult.success) {
-        return {
-          success: false,
-          error: uploadResult.error || "Failed to upload image",
-        };
-      }
-      imageUrl = uploadResult.url;
-    }
-
-    // Simulate database save delay
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    // Mock created post
-    const mockPost: Post = {
-      id: `post-${Date.now()}`,
-      content: formData.content,
-      imageUrl,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      authorId: "mock-user-id",
-      authorName: "Mock User",
-    };
-
-    // Revalidate the posts page to show the new post
-    revalidatePath("/posts");
-    revalidatePath("/");
-
-    return {
-      success: true,
-      post: mockPost,
-    };
-  } catch (error) {
-    console.error("Create post error:", error);
-    return {
-      success: false,
-      error: "Failed to create post",
-    };
+export async function createPost(formData: PostFormData): Promise<void> {
+  const supabase = createServerSupabaseClient();
+  let imageUrl = null;
+  if (formData.image) {
+    const {
+      success,
+      url,
+      error: uploadError,
+    } = await uploadImage(formData.image);
+    if (!success) throw new Error("Failed to upload image" + uploadError);
+    imageUrl = url || null;
   }
+  const { error } = await supabase.from("posts").insert({
+    user_id: formData.user_id,
+    content: formData.content,
+    image_url: imageUrl || null,
+  });
+  revalidatePath("/posts");
+  if (error) throw error;
 }
 
 /**
@@ -92,14 +61,6 @@ export async function getPosts(): Promise<Post[]> {
         updatedAt: new Date(Date.now() - 86400000).toISOString(),
         authorId: "mock-user-1",
         authorName: "Mock User 1",
-      },
-      {
-        id: "post-2",
-        content: "Another mock post to show how the system works.",
-        createdAt: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
-        updatedAt: new Date(Date.now() - 172800000).toISOString(),
-        authorId: "mock-user-2",
-        authorName: "Mock User 2",
       },
     ];
 
