@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { XMarkIcon, PhotoIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
+import { Box, IconButton, Paper, Typography } from "@mui/material";
+import { PhotoCamera, Close } from "@mui/icons-material";
 
 interface ImageUploadProps {
   onImageChange: (file: File | null) => void;
@@ -65,60 +66,76 @@ export default function ImageUpload({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <label className="block text-sm font-medium text-gray-700">
+    <Box className={className}>
+      <Typography variant="body2" fontWeight="medium" mb={1}>
         Add Image (Optional)
-      </label>
+      </Typography>
 
       {!preview ? (
-        <div
-          className={`relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-            dragActive
-              ? "border-blue-400 bg-blue-50"
-              : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
-          }`}
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 3,
+            textAlign: "center",
+            borderStyle: "dashed",
+            cursor: "pointer",
+            bgcolor: dragActive ? "action.hover" : "background.paper",
+            "&:hover": { bgcolor: "action.hover" },
+          }}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
           onClick={openFileDialog}
         >
-          <PhotoIcon className="mx-auto h-12 w-12 text-gray-400" />
-          <div className="mt-2">
-            <p className="text-sm text-gray-600">
-              <span className="font-medium text-blue-600 hover:text-blue-500">
-                Click to upload
-              </span>{" "}
-              or drag and drop
-            </p>
-            <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
-          </div>
+          <PhotoCamera sx={{ fontSize: 40, color: "text.secondary" }} />
+          <Typography variant="body2" mt={1}>
+            <span style={{ color: "#1976d2", fontWeight: 500 }}>
+              Click to upload
+            </span>{" "}
+            or drag and drop
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            PNG, JPG, GIF up to 10MB
+          </Typography>
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={handleFileInput}
-            className="hidden"
+            style={{ display: "none" }}
           />
-        </div>
+        </Paper>
       ) : (
-        <div className="relative">
+        <Box position="relative" display="inline-block">
           <Image
             src={preview}
             alt="Preview"
-            width={400}
-            height={192}
-            className="w-full h-48 object-cover rounded-lg"
+            width={200}
+            height={200}
+            style={{
+              borderRadius: 8,
+              objectFit: "cover",
+              maxHeight: 160,
+              width: "auto",
+            }}
           />
-          <button
-            type="button"
+          <IconButton
+            size="small"
             onClick={removeImage}
-            className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+            sx={{
+              position: "absolute",
+              top: 4,
+              right: 4,
+              bgcolor: "error.main",
+              color: "white",
+              "&:hover": { bgcolor: "error.dark" },
+            }}
           >
-            <XMarkIcon className="h-4 w-4" />
-          </button>
-        </div>
+            <Close fontSize="small" />
+          </IconButton>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }
