@@ -43,36 +43,70 @@ export async function createPost(formData: PostFormData): Promise<void> {
 
 export async function getPosts(): Promise<PostWithUser[]> {
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
+
+  // First, get all posts
+  const { data: posts, error: postsError } = await supabase
     .from("posts")
-    .select("*, profiles(id, full_name, avatar_url)")
+    .select("*")
     .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data.map((post) => ({
-    ...post,
-    user: {
-      id: post.user_id,
-      full_name: post.profiles?.full_name,
-      avatar_url: post.profiles?.avatar_url,
-      email: post.profiles?.email,
-    },
-  }));
+
+  if (postsError) throw postsError;
+
+  // Then, get all user profiles for the posts
+  const userIds = [...new Set(posts.map((post) => post.user_id))];
+  const { data: profiles, error: profilesError } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, email")
+    .in("id", userIds);
+
+  if (profilesError) throw profilesError;
+
+  // Create a map of user profiles for quick lookup
+  const profilesMap = new Map(profiles.map((profile) => [profile.id, profile]));
+
+  // Combine posts with user data
+  return posts.map((post) => {
+    const userProfile = profilesMap.get(post.user_id);
+    return {
+      ...post,
+      user: {
+        id: post.user_id,
+        full_name: userProfile?.full_name || null,
+        avatar_url: userProfile?.avatar_url || null,
+        email: userProfile?.email || null,
+      },
+    };
+  });
 }
 
 export async function getPost(postId: string): Promise<PostWithUser | null> {
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
+
+  // First, get the post
+  const { data: post, error: postError } = await supabase
     .from("posts")
-    .select("*, profiles(id, full_name, avatar_url)")
+    .select("*")
     .eq("id", postId)
     .single();
-  if (error) throw error;
+
+  if (postError) throw postError;
+
+  // Then, get the user profile
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, email")
+    .eq("id", post.user_id)
+    .single();
+
+  if (profileError) throw profileError;
+
   return {
-    ...data,
+    ...post,
     user: {
-      id: data.profiles?.id,
-      full_name: data.profiles?.full_name,
-      avatar_url: data.profiles?.avatar_url,
+      id: post.user_id,
+      full_name: profile?.full_name || null,
+      avatar_url: profile?.avatar_url || null,
+      email: profile?.email || null,
     },
   };
 }
