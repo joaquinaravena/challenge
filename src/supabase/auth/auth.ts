@@ -16,16 +16,11 @@ export interface AuthContextType {
   user: AuthUser | null;
   session: Session | null;
   loading: boolean;
-  signInWithGitHub: (
-    setError: (error: string | null) => void
-  ) => Promise<{ error: AuthError | null }>;
-  signOut: (
-    setError: (error: string | null) => void
-  ) => Promise<{ error: AuthError | null }>;
+  signInWithGitHub: () => Promise<{ error: AuthError | null }>;
+  signOut: () => Promise<{ error: AuthError | null }>;
   refreshSession: () => Promise<void>;
 }
 
-// GitHub OAuth sign in
 export const signInWithGitHub = async () => {
   try {
     const { error } = await supabase.auth.signInWithOAuth({
@@ -40,7 +35,6 @@ export const signInWithGitHub = async () => {
   }
 };
 
-// Sign out
 export const signOut = async () => {
   try {
     const { error } = await supabase.auth.signOut();
@@ -50,7 +44,6 @@ export const signOut = async () => {
   }
 };
 
-// Get current user
 export const getCurrentUser = async (): Promise<User | null> => {
   try {
     const {
@@ -63,7 +56,6 @@ export const getCurrentUser = async (): Promise<User | null> => {
   }
 };
 
-// Get current session
 export const getCurrentSession = async (): Promise<Session | null> => {
   try {
     const {
@@ -76,7 +68,6 @@ export const getCurrentSession = async (): Promise<Session | null> => {
   }
 };
 
-// Refresh session
 export const refreshSession = async (): Promise<void> => {
   try {
     const { error } = await supabase.auth.refreshSession();

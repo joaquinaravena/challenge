@@ -14,6 +14,7 @@ export interface CreatePostData {
 }
 
 export interface PostFormData {
+  user_id: string;
   content: string;
   image: File | null;
 }
