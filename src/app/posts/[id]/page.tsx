@@ -5,20 +5,9 @@ import { useParams } from "next/navigation";
 import { PostWithUser } from "@/types/posts";
 import { deletePost, getPost } from "@/app/actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  CardMedia,
-  Chip,
-  IconButton,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import { Box, Typography, CircularProgress, Alert } from "@mui/material";
+import PostCard from "@/app/components/posts/PostCard";
 import { toast } from "react-toastify";
-import { formatLocalTime } from "@/helpers/FormatLocalTime";
 
 export default function PostPage() {
   const params = useParams();
@@ -95,68 +84,12 @@ export default function PostPage() {
         Post
       </Typography>
 
-      <Card
-        variant="outlined"
-        sx={{
-          minHeight: post.image_url ? 400 : 200,
-          maxHeight: post.image_url ? 600 : 300,
-        }}
-      >
-        <CardContent>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              mb: 1,
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="subtitle1" fontWeight="bold">
-                {post.user.full_name || post.user.email || "Anonymous"}
-              </Typography>
-              <Chip
-                label={formatLocalTime(post.created_at)}
-                size="small"
-                variant="outlined"
-                sx={{ fontSize: "0.75rem" }}
-              />
-            </Box>
-            {user?.id === post.user_id && (
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <IconButton size="small" onClick={handleDeletePost}>
-                  <DeleteOutlineIcon />
-                </IconButton>
-              </Box>
-            )}
-          </Box>
-
-          <Typography variant="body1" sx={{ mb: post.image_url ? 2 : 0 }}>
-            {post.content}
-          </Typography>
-
-          {post.image_url && (
-            <Box sx={{ mt: 2 }}>
-              <CardMedia
-                component="img"
-                image={post.image_url}
-                alt="Post image"
-                sx={{
-                  width: "100%",
-                  maxHeight: 300,
-                  objectFit: "contain",
-                  borderRadius: 1,
-                  cursor: "pointer",
-                  backgroundColor: "rgba(0, 0, 0, 0.04)",
-                }}
-                onClick={() =>
-                  post.image_url && window.open(post.image_url, "_blank")
-                }
-              />
-            </Box>
-          )}
-        </CardContent>
-      </Card>
+      <PostCard
+        post={post}
+        currentUserId={user?.id}
+        onDelete={handleDeletePost}
+        showLink={false}
+      />
 
       {/* TODO: Add comments section here */}
       <Box sx={{ mt: 4 }}>
