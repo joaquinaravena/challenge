@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/supabase";
 import { uploadImage } from "./upload";
+import { Comment } from "@/types/comments";
 
 export async function getComments(postId: string): Promise<Comment[]> {
   const supabase = createServerSupabaseClient();
