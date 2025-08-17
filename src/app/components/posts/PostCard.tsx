@@ -9,10 +9,12 @@ import {
   CardMedia,
   Chip,
   IconButton,
+  Divider,
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import Link from "next/link";
+import Comments from "../comments/Comments";
 
 interface PostCardProps {
   post: PostWithUser;
@@ -32,7 +34,7 @@ export default function PostCard({
       variant="outlined"
       sx={{
         minHeight: post.image_url ? 400 : 0,
-        maxHeight: post.image_url ? 600 : 600,
+        maxHeight: 600,
         cursor: showLink ? "pointer" : "default",
         transition: "all 0.2s ease-in-out",
         ...(showLink && {
@@ -106,6 +108,20 @@ export default function PostCard({
               }}
             />
           </Box>
+        )}
+
+        {/* Show comments preview when in link mode */}
+        {showLink && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <Box>
+              <Comments
+                postId={post.id}
+                preview={true}
+                maxPreviewComments={2}
+              />
+            </Box>
+          </>
         )}
       </CardContent>
     </Card>

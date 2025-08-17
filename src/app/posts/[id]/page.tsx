@@ -5,8 +5,15 @@ import { useParams } from "next/navigation";
 import { PostWithUser } from "@/types/posts";
 import { deletePost, getPost } from "@/app/actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
-import { Box, Typography, CircularProgress, Alert } from "@mui/material";
+import {
+  Box,
+  Typography,
+  CircularProgress,
+  Alert,
+  Divider,
+} from "@mui/material";
 import PostCard from "@/app/components/posts/PostCard";
+import Comments from "@/app/components/comments/Comments";
 import { toast } from "react-toastify";
 
 export default function PostPage() {
@@ -91,14 +98,12 @@ export default function PostPage() {
         showLink={false}
       />
 
-      {/* TODO: Add comments section here */}
-      <Box sx={{ mt: 4 }}>
+      <Divider sx={{ my: 4 }} />
+      <Box>
         <Typography variant="h6" gutterBottom>
           Comments
         </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Comments functionality coming soon...
-        </Typography>
+        <Comments postId={post.id} preview={false} />
       </Box>
     </Box>
   );
