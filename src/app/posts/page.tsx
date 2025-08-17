@@ -5,9 +5,12 @@ import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
 import { PostWithUser } from "@/types/posts";
 import { Box, Button, Divider, Stack, Typography } from "@mui/material";
-import { getPosts } from "../actions/posts";
+import { deletePost, getPosts } from "../actions/posts";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "react-toastify";
 
 export default function PostsPage() {
+  const { user } = useAuth();
   const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -23,8 +26,14 @@ export default function PostsPage() {
     console.log("Edit post:", post);
   };
 
-  const handleDeletePost = (postId: string) => {
-    setPosts((prev) => prev.filter((post) => post.id !== postId));
+  const handleDeletePost = async (postId: string) => {
+    const { error } = await deletePost(postId);
+    if (error) {
+      toast.error(error);
+    } else {
+      toast.success("Post deleted successfully");
+      setPosts((prev) => prev.filter((post) => post.id !== postId));
+    }
   };
 
   return (
@@ -59,7 +68,7 @@ export default function PostsPage() {
         posts={posts}
         onEdit={handleEditPost}
         onDelete={handleDeletePost}
-        currentUserId="current-user"
+        currentUserId={user?.id || ""}
       />
     </Box>
   );

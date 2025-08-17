@@ -43,7 +43,7 @@ export default function PostList({
     );
   }
 
-  if (posts.length === 0) {
+  if (posts.length === 0 && !isLoading) {
     return (
       <Box textAlign="center" py={6}>
         <Typography variant="h6" gutterBottom>
@@ -52,13 +52,6 @@ export default function PostList({
         <Typography variant="body2" color="textSecondary" gutterBottom>
           Be the first to share something!
         </Typography>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          Create First Post
-        </Button>
       </Box>
     );
   }
