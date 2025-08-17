@@ -9,32 +9,43 @@ export async function GET(
     const { id } = await params;
     const supabase = createServerSupabaseClient();
 
-    const { data, error } = await supabase
+    const { data: post, error: postError } = await supabase
       .from("posts")
-      .select("*, profiles(id, full_name, avatar_url)")
+      .select("*")
       .eq("id", id)
       .single();
 
-    if (error) {
-      if (error.code === "PGRST116") {
+    if (postError) {
+      if (postError.code === "PGRST116") {
         return NextResponse.json({ error: "Post not found" }, { status: 404 });
       }
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ error: postError.message }, { status: 500 });
     }
 
-    const post = {
-      ...data,
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, email")
+      .eq("id", post.user_id)
+      .single();
+
+    if (profileError) {
+      // Continue without profile data rather than failing completely
+    }
+
+    const postWithUser = {
+      ...post,
       user: {
-        id: data.profiles?.id,
-        full_name: data.profiles?.full_name,
-        avatar_url: data.profiles?.avatar_url,
+        id: post.user_id,
+        full_name: profile?.full_name || null,
+        avatar_url: profile?.avatar_url || null,
+        email: profile?.email || null,
       },
     };
 
-    return NextResponse.json(post);
+    return NextResponse.json(postWithUser);
   } catch (error) {
     return NextResponse.json(
-      { error: "Internal server error", details: error },
+      { error: "Internal server error", details: String(error) },
       { status: 500 }
     );
   }

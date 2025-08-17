@@ -10,19 +10,57 @@ export async function GET(
     const { id: postId } = await params;
     const supabase = createServerSupabaseClient();
 
-    const { data, error } = await supabase
+    const { data: comments, error: commentsError } = await supabase
       .from("comments")
       .select("*")
-      .eq("post_id", postId);
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true });
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (commentsError) {
+      return NextResponse.json(
+        { error: commentsError.message },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json(data || []);
+    if (!comments || comments.length === 0) {
+      return NextResponse.json([]);
+    }
+
+    const userIds = [...new Set(comments.map((comment) => comment.user_id))];
+    const { data: profiles, error: profilesError } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url, email")
+      .in("id", userIds);
+
+    if (profilesError) {
+      return NextResponse.json(
+        { error: profilesError.message },
+        { status: 500 }
+      );
+    }
+
+    const profilesMap = new Map(
+      profiles?.map((profile) => [profile.id, profile]) || []
+    );
+
+    const commentsWithUsers = comments.map((comment) => {
+      const userProfile = profilesMap.get(comment.user_id);
+      return {
+        ...comment,
+        user: {
+          id: comment.user_id,
+          full_name: userProfile?.full_name || null,
+          avatar_url: userProfile?.avatar_url || null,
+          email: userProfile?.email || null,
+        },
+      };
+    });
+
+    return NextResponse.json(commentsWithUsers);
   } catch (error) {
     return NextResponse.json(
-      { error: "Internal server error", details: error },
+      { error: "Internal server error", details: String(error) },
       { status: 500 }
     );
   }
@@ -35,7 +73,6 @@ export async function POST(
   try {
     const { id: postId } = await params;
 
-    // Get the authorization header
     const authHeader = request.headers.get("authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return NextResponse.json(
@@ -45,11 +82,8 @@ export async function POST(
     }
 
     const token = authHeader.replace("Bearer ", "");
-
-    // Create a Supabase client with the user's token
     const supabase = createServerSupabaseClient();
 
-    // Verify the token and get user info
     const {
       data: { user },
       error: userError,
@@ -62,7 +96,6 @@ export async function POST(
       );
     }
 
-    // Parse form data to get content and file
     const formData = await request.formData();
     const content = formData.get("content") as string;
     const file = formData.get("file") as File | null;
@@ -86,7 +119,10 @@ export async function POST(
     );
   } catch (error) {
     return NextResponse.json(
-      { error: "Internal server error", details: error },
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : String(error),
+      },
       { status: 500 }
     );
   }
