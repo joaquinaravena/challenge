@@ -12,9 +12,9 @@ import {
   Divider,
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import Link from "next/link";
 import CommentsList from "../comments/CommentsList";
+import { formatDistanceToNow } from "date-fns";
 
 interface PostCardProps {
   post: PostWithUser;
@@ -59,7 +59,7 @@ export default function PostCard({
               {post.user.full_name || post.user.email || "Anonymous"}
             </Typography>
             <Chip
-              label={formatLocalTime(post.created_at)}
+              label={formatDistanceToNow(post.created_at)}
               size="small"
               variant="outlined"
               sx={{ fontSize: "0.75rem" }}

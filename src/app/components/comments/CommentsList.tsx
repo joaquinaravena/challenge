@@ -9,8 +9,8 @@ import {
   Avatar,
   CardMedia,
 } from "@mui/material";
-import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import { Comment } from "@/types/comments";
+import { formatDistanceToNow } from "date-fns";
 
 interface CommentsListProps {
   postId: string;
@@ -120,7 +120,7 @@ export default function CommentsList({
                 {comment.user?.full_name || comment.user?.email || "Anonymous"}
               </Typography>
               <Chip
-                label={formatLocalTime(comment.created_at)}
+                label={formatDistanceToNow(comment.created_at)}
                 size="small"
                 variant="outlined"
                 sx={{
