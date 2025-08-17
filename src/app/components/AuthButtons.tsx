@@ -11,13 +11,13 @@ import {
   Alert,
 } from "@mui/material";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function AuthButtons() {
-  const [error, setError] = useState<string | null>(null);
   const { user, loading, signInWithGitHub, signOut } = useAuth();
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
 
   // Redirect to /posts when user signs in
   useEffect(() => {
@@ -27,14 +27,14 @@ export default function AuthButtons() {
   }, [user, loading, router]);
 
   const handleGitHubLogin = async () => {
-    const { error } = await signInWithGitHub(setError);
+    const { error } = await signInWithGitHub();
     if (error) {
       setError(error.message);
     }
   };
 
   const handleLogout = async () => {
-    const { error } = await signOut(setError);
+    const { error } = await signOut();
     if (error) {
       setError(error.message);
     }
