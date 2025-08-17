@@ -1,55 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
 import { PostWithUser } from "@/types/posts";
-import { Button } from "@mui/material";
-
-// Mock data for demonstration - replace with real data from your database
-const mockPosts: PostWithUser[] = [
-  {
-    id: "1",
-    user_id: "user1",
-    content:
-      "This is my first post! I'm excited to share my thoughts with everyone.",
-    image_url: null,
-    created_at: new Date(Date.now() - 1000 * 60 * 30).toISOString(), // 30 minutes ago
-    updated_at: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-    user: {
-      id: "user1",
-      email: "user1@example.com",
-      user_metadata: {
-        full_name: "John Doe",
-        avatar_url:
-          "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
-      },
-    },
-  },
-  {
-    id: "2",
-    user_id: "user2",
-    content:
-      "Just finished working on an amazing project! Here's what I learned...",
-    image_url:
-      "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&h=600&fit=crop",
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
-    updated_at: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-    user: {
-      id: "user2",
-      email: "user2@example.com",
-      user_metadata: {
-        full_name: "Jane Smith",
-        avatar_url:
-          "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-      },
-    },
-  },
-];
+import { Box, Button, Divider, Stack, Typography } from "@mui/material";
+import { getPosts } from "../actions/posts";
 
 export default function PostsPage() {
-  const [posts, setPosts] = useState<PostWithUser[]>(mockPosts);
+  const [posts, setPosts] = useState<PostWithUser[]>([]);
   const [isCreating, setIsCreating] = useState(false);
+
+  useEffect(() => {
+    const fetchPosts = async () => {
+      const posts = await getPosts();
+      setPosts(posts);
+    };
+    fetchPosts();
+  }, []);
 
   const handleEditPost = (post: PostWithUser) => {
     console.log("Edit post:", post);
@@ -60,27 +28,39 @@ export default function PostsPage() {
   };
 
   return (
-    <div>
-      <h1>Posts</h1>
-      <p>Share your thoughts and ideas with the community</p>
+    <Box sx={{ maxWidth: 800, mx: "auto", p: 3 }}>
+      <Typography variant="h4" fontWeight="bold" gutterBottom>
+        Posts
+      </Typography>
+      <Typography variant="body1" color="text.secondary" gutterBottom>
+        Share your thoughts and ideas with the community
+      </Typography>
 
-      <div>
-        <Button onClick={() => setIsCreating(!isCreating)}>
-          {isCreating ? "Cancel" : "New Post"}
-        </Button>
+      {!isCreating && (
+        <Stack direction="row" spacing={2} mb={3}>
+          <Button variant="contained" onClick={() => setIsCreating(true)}>
+            New Post
+          </Button>
+        </Stack>
+      )}
 
-        {isCreating && <PostForm onCancel={() => setIsCreating(false)} />}
-      </div>
+      {isCreating && (
+        <Box mb={3} mt={3}>
+          <PostForm onCancel={() => setIsCreating(false)} />
+        </Box>
+      )}
 
-      <div>
-        <h2>Recent Posts</h2>
-        <PostList
-          posts={posts}
-          onEdit={handleEditPost}
-          onDelete={handleDeletePost}
-          currentUserId="current-user"
-        />
-      </div>
-    </div>
+      <Divider sx={{ my: 3 }} />
+
+      <Typography variant="h6" gutterBottom>
+        Recent Posts
+      </Typography>
+      <PostList
+        posts={posts}
+        onEdit={handleEditPost}
+        onDelete={handleDeletePost}
+        currentUserId="current-user"
+      />
+    </Box>
   );
 }
