@@ -17,7 +17,6 @@ import { useRouter } from "next/navigation";
 
 export default function Header() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [error, setError] = useState<string | null>(null);
   const { user, signOut } = useAuth();
   const router = useRouter();
 
@@ -36,10 +35,7 @@ export default function Header() {
 
   const handleLogout = async () => {
     handleClose();
-    const { error } = await signOut(setError);
-    if (error) {
-      console.error("Logout error:", error);
-    }
+    await signOut();
   };
 
   return (
