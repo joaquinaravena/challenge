@@ -98,7 +98,7 @@ export default function CommentsList({
               bgcolor: "primary.main",
             }}
           >
-            {comment.user.full_name?.[0] || comment.user.email?.[0] || "?"}
+            {comment.user?.full_name?.[0] || comment.user?.email?.[0] || "?"}
           </Avatar>
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -110,7 +110,7 @@ export default function CommentsList({
                 fontWeight="medium"
                 sx={{ color: "text.primary" }}
               >
-                {comment.user.full_name || comment.user.email || "Anonymous"}
+                {comment.user?.full_name || comment.user?.email || "Anonymous"}
               </Typography>
               <Chip
                 label={formatLocalTime(comment.created_at)}
