@@ -18,15 +18,10 @@ export async function getComments(postId: string): Promise<Comment[]> {
 export async function addComment(
   postId: string,
   content: string,
+  userId: string,
   file?: File
 ): Promise<void> {
   const supabase = createServerSupabaseClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) throw new Error("No authenticated");
 
   let imageUrl: string | null = null;
   if (file) {
@@ -38,7 +33,7 @@ export async function addComment(
 
   const { error } = await supabase.from("comments").insert({
     post_id: postId,
-    user_id: user.id,
+    user_id: userId,
     content,
     image_url: imageUrl || null,
   });
