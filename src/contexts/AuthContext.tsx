@@ -10,6 +10,7 @@ import {
   signOut,
   refreshSession,
 } from "@/supabase/auth/auth";
+import { toast } from "react-toastify";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -70,25 +71,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     created_at: user.created_at,
   });
 
-  const handleSignInWithGitHub = async (
-    setError: (error: string | null) => void
-  ) => {
+  const handleSignInWithGitHub = async () => {
     setLoading(true);
-    setError(null);
     const { error } = await signInWithGitHub();
     if (error) {
-      setError(error.message);
+      toast.error(error.message);
       setLoading(false);
     }
     return { error };
   };
 
-  const handleSignOut = async (setError: (error: string | null) => void) => {
+  const handleSignOut = async () => {
     setLoading(true);
-    setError(null);
     const { error } = await signOut();
     if (error) {
-      setError(error.message);
+      toast.error(error.message);
     }
     setLoading(false);
     return { error };
