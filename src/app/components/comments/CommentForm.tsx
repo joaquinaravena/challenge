@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/supabase/client/supabase";
+import ImageUpload from "../posts/ImageUpload";
 import {
   Box,
   TextField,
@@ -24,6 +26,7 @@ export default function CommentForm({
 }: CommentFormProps) {
   const { user } = useAuth();
   const [content, setContent] = useState("");
+  const [image, setImage] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,12 +42,27 @@ export default function CommentForm({
     setError(null);
 
     try {
+      // Get the current session token
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error("No active session");
+      }
+
+      // Create FormData to send both content and file
+      const formData = new FormData();
+      formData.append("content", content.trim());
+      if (image) {
+        formData.append("file", image);
+      }
+
       const response = await fetch(`/api/posts/${postId}/comments`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ content: content.trim() }),
+        body: formData,
       });
 
       if (!response.ok) {
@@ -54,6 +72,7 @@ export default function CommentForm({
 
       toast.success("Comment added successfully!");
       setContent("");
+      setImage(null);
       onCommentAdded?.();
     } catch (err) {
       const errorMessage =
@@ -69,6 +88,14 @@ export default function CommentForm({
     setContent(e.target.value);
     if (error) setError(null);
   };
+
+  const handleImageChange = (file: File | null) => {
+    setImage(file);
+  };
+
+  const characterCount = content.length;
+  const maxCharacters = 500; // Shorter limit for comments
+  const isOverLimit = characterCount > maxCharacters;
 
   if (!user) {
     return (
@@ -96,16 +123,33 @@ export default function CommentForm({
             fullWidth
             multiline
             rows={3}
-            error={!!error}
-            helperText={error}
+            error={!!error || isOverLimit}
+            helperText={
+              error || isOverLimit
+                ? error || "Character limit exceeded"
+                : `${characterCount}/${maxCharacters} characters`
+            }
+            inputProps={{
+              maxLength: maxCharacters,
+            }}
             disabled={isSubmitting}
           />
         </Box>
 
+        <Box mb={2}>
+          <ImageUpload onImageChange={handleImageChange} />
+        </Box>
+
+        {error && (
+          <Box mb={2}>
+            <Alert severity="error">{error}</Alert>
+          </Box>
+        )}
+
         <Box display="flex" justifyContent="flex-end">
           <Button
             type="submit"
-            disabled={isSubmitting || !content.trim()}
+            disabled={isSubmitting || !content.trim() || isOverLimit}
             variant="contained"
             color="primary"
             startIcon={isSubmitting ? <CircularProgress size={20} /> : null}

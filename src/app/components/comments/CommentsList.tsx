@@ -1,7 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Box, Typography, CircularProgress, Chip, Avatar } from "@mui/material";
+import {
+  Box,
+  Typography,
+  CircularProgress,
+  Chip,
+  Avatar,
+  CardMedia,
+} from "@mui/material";
 import { formatLocalTime } from "@/helpers/FormatLocalTime";
 import { Comment } from "@/types/comments";
 
@@ -129,10 +136,35 @@ export default function CommentsList({
                 color: "text.secondary",
                 lineHeight: preview ? 1.3 : 1.5,
                 wordBreak: "break-word",
+                mb: comment.image_url ? 1 : 0,
               }}
             >
               {comment.content}
             </Typography>
+
+            {comment.image_url && (
+              <Box sx={{ mt: 1 }}>
+                <CardMedia
+                  component="img"
+                  image={comment.image_url}
+                  alt="Comment image"
+                  sx={{
+                    width: "100%",
+                    maxWidth: preview ? 150 : 300,
+                    maxHeight: preview ? 100 : 200,
+                    objectFit: "contain",
+                    borderRadius: 1,
+                    cursor: "pointer",
+                    backgroundColor: "rgba(0, 0, 0, 0.04)",
+                  }}
+                  onClick={() => {
+                    if (comment.image_url) {
+                      window.open(comment.image_url, "_blank");
+                    }
+                  }}
+                />
+              </Box>
+            )}
           </Box>
         </Box>
       ))}

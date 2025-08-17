@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import PostForm from "../components/posts/PostForm";
 import PostList from "../components/posts/PostList";
 import { PostWithUser } from "@/types/posts";
-import { Box, Button, Divider, Stack, Typography } from "@mui/material";
+import { Box, Button, Divider, Typography } from "@mui/material";
 import { deletePost } from "../actions/posts";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "react-toastify";

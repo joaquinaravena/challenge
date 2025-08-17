@@ -34,18 +34,6 @@ export async function POST(
 ) {
   try {
     const { id: postId } = await params;
-    const { content } = await request.json();
-
-    if (
-      !content ||
-      typeof content !== "string" ||
-      content.trim().length === 0
-    ) {
-      return NextResponse.json(
-        { error: "Comment content is required" },
-        { status: 400 }
-      );
-    }
 
     // Get the authorization header
     const authHeader = request.headers.get("authorization");
@@ -74,7 +62,23 @@ export async function POST(
       );
     }
 
-    await addComment(postId, content.trim(), user.id);
+    // Parse form data to get content and file
+    const formData = await request.formData();
+    const content = formData.get("content") as string;
+    const file = formData.get("file") as File | null;
+
+    if (
+      !content ||
+      typeof content !== "string" ||
+      content.trim().length === 0
+    ) {
+      return NextResponse.json(
+        { error: "Comment content is required" },
+        { status: 400 }
+      );
+    }
+
+    await addComment(postId, content.trim(), user.id, file || undefined);
 
     return NextResponse.json(
       { message: "Comment added successfully" },
