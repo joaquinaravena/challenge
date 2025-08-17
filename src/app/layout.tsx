@@ -5,6 +5,8 @@ import { ThemeRegistry } from "@/providers/ThemeProvider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Header from "./components/home/Header";
 import Footer from "./components/home/Footer";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export const metadata: Metadata = {
   title: "Sterling Keep",
@@ -34,6 +36,18 @@ export default function RootLayout({
               <Footer />
             </div>
           </AuthProvider>
+          <ToastContainer
+            position="top-right"
+            autoClose={5000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="dark"
+          />
         </ThemeRegistry>
         <SpeedInsights />
       </body>
