@@ -1,10 +1,11 @@
+import { User } from "./user";
+
 export interface Post {
   id: string;
   user_id: string;
   content: string;
   image_url: string | null;
   created_at: string;
-  updated_at?: string;
 }
 
 export interface CreatePostData {
@@ -19,10 +20,5 @@ export interface PostFormData {
 }
 
 export interface PostWithUser extends Post {
-  user: {
-    id: string;
-    email?: string;
-    full_name?: string;
-    avatar_url?: string;
-  };
+  user: User;
 }
