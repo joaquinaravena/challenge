@@ -45,13 +45,16 @@ export async function getPosts(): Promise<PostWithUser[]> {
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from("posts")
-    .select("*")
+    .select("*, profiles(id, full_name, avatar_url)")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data.map((post) => ({
     ...post,
     user: {
       id: post.user_id,
+      full_name: post.profiles?.full_name,
+      avatar_url: post.profiles?.avatar_url,
+      email: post.profiles?.email,
     },
   }));
 }
