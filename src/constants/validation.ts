@@ -14,7 +14,7 @@ export const VALIDATION = {
     "image/gif",
     "image/webp",
   ] as const,
-  MAX_IMAGE_SIZE: 10 * 1024 * 1024, // 10MB
+  MAX_IMAGE_SIZE: 4 * 1024 * 1024, // 4MB
   MAX_IMAGE_DIMENSIONS: {
     width: 4000,
     height: 4000,
@@ -42,7 +42,7 @@ export const ERROR_MESSAGES = {
   },
   IMAGE: {
     INVALID_TYPE: "Only JPEG, PNG, GIF, and WebP images are supported",
-    TOO_LARGE: "Image size cannot exceed 5MB",
+    TOO_LARGE: "Image size cannot exceed 4MB",
     DIMENSIONS_TOO_LARGE: "Image dimensions cannot exceed 4000x4000 pixels",
   },
   AUTH: {

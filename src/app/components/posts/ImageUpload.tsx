@@ -124,7 +124,7 @@ export default function ImageUpload({
             or drag and drop
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            PNG, JPG, GIF, WebP up to 10MB
+            PNG, JPG, GIF, WebP up to 4MB
           </Typography>
           <input
             ref={fileInputRef}
