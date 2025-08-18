@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/supabase/client/supabase";
 import ImageUpload from "../posts/ImageUpload";
+import { VALIDATION, ERROR_MESSAGES, SUCCESS_MESSAGES } from "@/constants";
 import {
   Box,
   TextField,
@@ -35,7 +36,7 @@ export default function CommentForm({
     e.preventDefault();
 
     if (!content.trim()) {
-      setError("Please enter a comment");
+      setError(ERROR_MESSAGES.COMMENT.TOO_SHORT);
       return;
     }
 
@@ -71,7 +72,7 @@ export default function CommentForm({
         throw new Error(errorData.error || "Failed to add comment");
       }
 
-      toast.success("Comment added successfully!");
+      toast.success(SUCCESS_MESSAGES.COMMENT.CREATED);
       setContent("");
       setImage(null);
       setResetImage(true);
@@ -98,8 +99,7 @@ export default function CommentForm({
   };
 
   const characterCount = content.length;
-  const maxCharacters = 500; // Shorter limit for comments
-  const isOverLimit = characterCount > maxCharacters;
+  const isOverLimit = characterCount > VALIDATION.MAX_COMMENT_LENGTH;
 
   if (!user) {
     return (
@@ -130,11 +130,11 @@ export default function CommentForm({
             error={!!error || isOverLimit}
             helperText={
               error || isOverLimit
-                ? error || "Character limit exceeded"
-                : `${characterCount}/${maxCharacters} characters`
+                ? error || ERROR_MESSAGES.COMMENT.TOO_LONG
+                : `${characterCount}/${VALIDATION.MAX_COMMENT_LENGTH} characters`
             }
             inputProps={{
-              maxLength: maxCharacters,
+              maxLength: VALIDATION.MAX_COMMENT_LENGTH,
             }}
             disabled={isSubmitting}
           />

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { PostFormData } from "@/types/posts";
 import { createPost } from "@/app/actions/posts";
 import ImageUpload from "./ImageUpload";
+import { VALIDATION, ERROR_MESSAGES } from "@/constants";
 import {
   Alert,
   Box,
@@ -53,7 +54,7 @@ export default function PostForm({
     }
 
     if (!formData.content.trim()) {
-      setError("Please enter some content for your post");
+      setError(ERROR_MESSAGES.POST.TOO_SHORT);
       return;
     }
 
@@ -90,8 +91,7 @@ export default function PostForm({
   };
 
   const characterCount = formData.content.length;
-  const maxCharacters = 1000;
-  const isOverLimit = characterCount > maxCharacters;
+  const isOverLimit = characterCount > VALIDATION.MAX_POST_LENGTH;
 
   return (
     <Paper elevation={1} sx={{ p: 3, borderRadius: 2 }}>
@@ -108,13 +108,13 @@ export default function PostForm({
             multiline
             rows={4}
             inputProps={{
-              maxLength: maxCharacters,
+              maxLength: VALIDATION.MAX_POST_LENGTH,
             }}
             error={isOverLimit}
             helperText={
               isOverLimit
-                ? "Character limit exceeded"
-                : `${characterCount}/${maxCharacters} characters`
+                ? ERROR_MESSAGES.POST.TOO_LONG
+                : `${characterCount}/${VALIDATION.MAX_POST_LENGTH} characters`
             }
           />
         </Box>
