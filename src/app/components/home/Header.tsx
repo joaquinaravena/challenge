@@ -73,7 +73,7 @@ export default function Header() {
       if (response.ok) {
         setMessage({
           type: "success",
-          text: `Base poblada: ${result.data.posts} posts, ${result.data.comments} comentarios`,
+          text: `Database seeded: ${result.data.posts} posts, ${result.data.comments} comments`,
         });
         // Refresh the page after successful seed
         setTimeout(() => {
@@ -82,7 +82,7 @@ export default function Header() {
       } else {
         setMessage({
           type: "error",
-          text: result.error || "Error al poblar la base",
+          text: result.error || "Error seeding database",
         });
       }
     } catch {
@@ -96,7 +96,7 @@ export default function Header() {
   };
 
   const handleClearDatabase = async () => {
-    if (!confirm("¿Vaciar toda la base de datos?")) {
+    if (!confirm("Clear entire database?")) {
       return;
     }
 
@@ -125,7 +125,7 @@ export default function Header() {
       if (response.ok) {
         setMessage({
           type: "success",
-          text: "Base vaciada exitosamente",
+          text: "Database cleared successfully",
         });
         // Refresh the page after successful clear
         setTimeout(() => {
@@ -134,7 +134,7 @@ export default function Header() {
       } else {
         setMessage({
           type: "error",
-          text: result.error || "Error al vaciar la base",
+          text: result.error || "Error clearing database",
         });
       }
     } catch {

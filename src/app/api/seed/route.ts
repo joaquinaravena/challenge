@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       {
         post_id: posts[0].id,
         user_id: user.id,
-        content: "¡Bienvenido! Me alegra que te hayas unido a la comunidad.",
+        content: "Welcome! I'm glad you joined the community.",
         image_url:
           "https://ifftrfxyzcmdnilbpiqq.supabase.co/storage/v1/object/public/images/istockphoto-166376007-612x612.jpg",
         created_at: new Date().toISOString(),
@@ -79,35 +79,35 @@ export async function POST(request: NextRequest) {
       {
         post_id: posts[0].id,
         user_id: user.id,
-        content: "Espero ver más contenido tuyo por aquí. ¡Saludos!",
+        content: "I hope to see more content from you here. Greetings!",
         created_at: new Date().toISOString(),
       },
       {
         post_id: posts[1].id,
         user_id: user.id,
         content:
-          "¡Sí! Estoy muy emocionado con las nuevas tecnologías. ¿Qué estás probando específicamente?",
+          "Yes! I'm very excited about the new technologies. What are you specifically trying?",
         created_at: new Date().toISOString(),
       },
       {
         post_id: posts[1].id,
         user_id: user.id,
         content:
-          "Las tendencias en desarrollo web están evolucionando muy rápido. Es fascinante mantenerse al día.",
+          "Web development trends are evolving very fast. It's fascinating to stay up to date.",
         created_at: new Date().toISOString(),
       },
       {
         post_id: posts[2].id,
         user_id: user.id,
         content:
-          "Totalmente de acuerdo. La IA es una herramienta poderosa, pero la creatividad y el pensamiento crítico son únicos del ser humano.",
+          "Totally agree. AI is a powerful tool, but creativity and critical thinking are unique to humans.",
         created_at: new Date().toISOString(),
       },
       {
         post_id: posts[2].id,
         user_id: user.id,
         content:
-          "Interesante reflexión. ¿Cómo crees que podemos aprovechar mejor la IA sin perder nuestra esencia creativa?",
+          "Interesting reflection. How do you think we can better leverage AI without losing our creative essence?",
         created_at: new Date().toISOString(),
       },
     ];
