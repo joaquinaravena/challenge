@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sterling Keep - Social Media Platform
 
-## Getting Started
+A simple, full-stack social media application built with Next.js 15, React 19, and Supabase.
+Sterling Keep allows users to create posts, share images, and interact with content through comments.
 
-First, run the development server:
+## Architecture Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Tech Stack
+
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Material-UI (MUI) + Tailwind CSS
+- **Backend**: Supabase (PostgreSQL + Auth + Storage)
+- **Authentication**: Supabase Auth with GitHub OAuth
+- **Image Handling**: Supabase Storage
+- **Deployment**: Vercel
+
+### Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── actions/           # Server Actions
+│   ├── api/               # API routes
+│   ├── components/        # Reusable UI components
+│   ├── posts/            # Post-related pages
+│   └── layout.tsx        # Global layout
+├── contexts/              # React Contexts
+├── hooks/                 # Custom hooks
+├── providers/             # Theme and other providers
+├── supabase/              # Supabase configuration and utilities
+└── types/                 # TypeScript types
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- GitHub login with Supabase Auth
+- User profiles (name, avatar, email) created automatically
+- Post creation with optional image uploads
+- Comments on posts
+- Responsive UI with dark theme support (light in future releases)
+- Image storage with Supabase Storage
+- Responsive design
+- Toast notifications with react-toastify
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database Schema
 
-## Learn More
+### Tables
 
-To learn more about Next.js, take a look at the following resources:
+- **`profiles`**: User profile information (name, avatar, email)
+- **`posts`**: User-generated content with text and optional images
+- **`comments`**: User interactions on posts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Relationships
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Posts belong to users (via `user_id`)
+- Comments belong to posts and users (via `post_id` and `user_id`)
+- User profiles are automatically created on authentication
 
-## Deploy on Vercel
+## Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Prerequisites
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Node.js 18+
+- npm or yarn
+- Supabase account and project
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/joaquinaravena/challenge
+cd challenge
+
+# Install dependencies
+npm install
+
+# Set up environment variables and add your Supabase credentials to .env.local
+
+# Run development server
+npm run dev
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the root directory with the following variables:
+
+```bash
+# Supabase Configuration
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+```
+
+## 🚀 Deployment
+
+### Vercel Deployment
+
+The project is configured for Vercel deployment with:
+
+- Automatic builds on git push
+- Speed Insights integration
+- Optimized image handling
+- Edge runtime support
+
+### Build Commands
+
+```bash
+npm run build    # Production build
+npm run start    # Start production server
+npm run lint     # Linter
+```
+
+## 🧪 Testing
+
+Currently, no automated tests are included.  
+If added in the future, they can be run with:
+
+```bash
+npm run test
+```
+
+## Possible Improvements (if more time available)
+
+- Real-time notifications
+- Advanced search and filtering
+- Pagination
+- User following system
+- Mobile app (React Native)
+- Analytics dashboard
+- Better and more validations with Zod

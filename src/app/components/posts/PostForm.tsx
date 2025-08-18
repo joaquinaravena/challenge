@@ -4,14 +4,10 @@ import { useState, useEffect } from "react";
 import { PostFormData } from "@/types/posts";
 import { createPost } from "@/app/actions/posts";
 import ImageUpload from "./ImageUpload";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Paper,
-  TextField,
-} from "@mui/material";
+import { VALIDATION } from "@/constants";
+import { useFormSubmission, useCharacterCount } from "@/hooks";
+import ErrorMessage from "../ui/ErrorMessage";
+import { Box, Button, CircularProgress, Paper, TextField } from "@mui/material";
 
 interface PostFormProps {
   onCancel?: () => void;
@@ -30,9 +26,13 @@ export default function PostForm({
     content: "",
     image: null,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resetImage, setResetImage] = useState(false);
+
+  const { isSubmitting, error, submitForm, clearError } = useFormSubmission();
+  const { isOverLimit, characterInfo } = useCharacterCount(
+    formData.content,
+    VALIDATION.MAX_POST_LENGTH
+  );
 
   // Update formData when initialData changes
   useEffect(() => {
@@ -48,19 +48,21 @@ export default function PostForm({
     e.preventDefault();
 
     if (!formData.user_id || formData.user_id.trim() === "") {
-      setError("User ID is required");
+      clearError();
       return;
     }
 
     if (!formData.content.trim()) {
-      setError("Please enter some content for your post");
+      clearError();
       return;
     }
 
-    setIsSubmitting(true);
-    setError(null);
+    if (formData.image && formData.image.size > VALIDATION.MAX_IMAGE_SIZE) {
+      clearError();
+      return;
+    }
 
-    try {
+    await submitForm(async () => {
       await createPost(formData);
       setFormData({
         user_id: initialData?.user_id || "",
@@ -71,27 +73,18 @@ export default function PostForm({
       if (onSuccess) {
         onSuccess();
       }
-
       setTimeout(() => setResetImage(false), 100);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create post");
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   };
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setFormData((prev) => ({ ...prev, content: e.target.value }));
-    if (error) setError(null);
+    if (error) clearError();
   };
 
   const handleImageChange = (file: File | null) => {
     setFormData((prev) => ({ ...prev, image: file }));
   };
-
-  const characterCount = formData.content.length;
-  const maxCharacters = 1000;
-  const isOverLimit = characterCount > maxCharacters;
 
   return (
     <Paper elevation={1} sx={{ p: 3, borderRadius: 2 }}>
@@ -108,14 +101,10 @@ export default function PostForm({
             multiline
             rows={4}
             inputProps={{
-              maxLength: maxCharacters,
+              maxLength: VALIDATION.MAX_POST_LENGTH,
             }}
             error={isOverLimit}
-            helperText={
-              isOverLimit
-                ? "Character limit exceeded"
-                : `${characterCount}/${maxCharacters} characters`
-            }
+            helperText={characterInfo}
           />
         </Box>
 
@@ -123,11 +112,7 @@ export default function PostForm({
           <ImageUpload onImageChange={handleImageChange} reset={resetImage} />
         </Box>
 
-        {error && (
-          <Box mb={2}>
-            <Alert severity="error">{error}</Alert>
-          </Box>
-        )}
+        <ErrorMessage error={error} title="Post Creation Error" />
 
         <Box display="flex" justifyContent="flex-end" gap={2}>
           {onCancel && (
