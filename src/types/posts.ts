@@ -1,7 +1,7 @@
 import { User } from "./user";
 
 export interface Post {
-  id: string;
+  id: number;
   user_id: string;
   content: string;
   image_url: string | null;

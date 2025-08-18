@@ -13,7 +13,7 @@ import { Comment } from "@/types/comments";
 import { formatDistanceToNow } from "date-fns";
 
 interface CommentsListProps {
-  postId: string;
+  postId: number;
   preview?: boolean;
   maxPreviewComments?: number;
 }

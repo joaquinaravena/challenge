@@ -29,7 +29,7 @@ export interface Database {
       };
       posts: {
         Row: {
-          id: string;
+          id: number;
           user_id: string;
           content: string;
           image_url: string | null;
@@ -37,7 +37,7 @@ export interface Database {
           updated_at: string;
         };
         Insert: {
-          id?: string;
+          id?: number;
           user_id: string;
           content: string;
           image_url?: string | null;
@@ -45,7 +45,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: {
-          id?: string;
+          id?: number;
           user_id?: string;
           content?: string;
           image_url?: string | null;
@@ -55,24 +55,24 @@ export interface Database {
       };
       comments: {
         Row: {
-          id: string;
-          post_id: string;
+          id: number;
+          post_id: number;
           user_id: string;
           content: string;
           created_at: string;
           updated_at: string;
         };
         Insert: {
-          id?: string;
-          post_id: string;
+          id?: number;
+          post_id: number;
           user_id: string;
           content: string;
           created_at?: string;
           updated_at?: string;
         };
         Update: {
-          id?: string;
-          post_id?: string;
+          id?: number;
+          post_id?: number;
           user_id?: string;
           content?: string;
           created_at?: string;

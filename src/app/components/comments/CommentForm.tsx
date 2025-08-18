@@ -16,7 +16,7 @@ import {
 import { toast } from "react-toastify";
 
 interface CommentFormProps {
-  postId: string;
+  postId: number;
   onCommentAdded?: () => void;
 }
 

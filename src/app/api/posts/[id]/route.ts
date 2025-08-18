@@ -7,12 +7,18 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const postId = parseInt(id, 10);
+
+    if (isNaN(postId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
+
     const supabase = createServerSupabaseClient();
 
     const { data: post, error: postError } = await supabase
       .from("posts")
       .select("*")
-      .eq("id", id)
+      .eq("id", postId)
       .single();
 
     if (postError) {

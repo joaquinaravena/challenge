@@ -77,7 +77,7 @@ export async function getPosts(): Promise<PostWithUser[]> {
   });
 }
 
-export async function getPost(postId: string): Promise<PostWithUser | null> {
+export async function getPost(postId: number): Promise<PostWithUser | null> {
   const supabase = createServerSupabaseClient();
 
   const { data: post, error: postError } = await supabase
@@ -107,7 +107,7 @@ export async function getPost(postId: string): Promise<PostWithUser | null> {
   };
 }
 
-export async function deletePost(postId: string): Promise<{ error?: string }> {
+export async function deletePost(postId: number): Promise<{ error?: string }> {
   const supabase = createServerSupabaseClient();
   const { error } = await supabase.from("posts").delete().eq("id", postId);
   revalidatePath("/posts");

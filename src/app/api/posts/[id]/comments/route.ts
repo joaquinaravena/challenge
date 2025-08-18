@@ -8,13 +8,19 @@ export async function GET(
 ) {
   try {
     const { id: postId } = await params;
+    const numericPostId = parseInt(postId, 10);
+
+    if (isNaN(numericPostId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
+
     const supabase = createServerSupabaseClient();
 
     const { data: comments, error: commentsError } = await supabase
       .from("comments")
       .select("*")
-      .eq("post_id", postId)
-      .order("created_at", { ascending: true });
+      .eq("post_id", numericPostId)
+      .order("created_at", { ascending: false });
 
     if (commentsError) {
       return NextResponse.json(
@@ -72,6 +78,11 @@ export async function POST(
 ) {
   try {
     const { id: postId } = await params;
+    const numericPostId = parseInt(postId, 10);
+
+    if (isNaN(numericPostId)) {
+      return NextResponse.json({ error: "Invalid post ID" }, { status: 400 });
+    }
 
     const authHeader = request.headers.get("authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -111,7 +122,23 @@ export async function POST(
       );
     }
 
-    await addComment(postId, content.trim(), user.id, file || undefined);
+    try {
+      await addComment(
+        numericPostId,
+        content.trim(),
+        user.id,
+        file || undefined
+      );
+    } catch (error) {
+      console.error("Error in addComment:", error);
+      return NextResponse.json(
+        {
+          error: "Failed to add comment",
+          details: error instanceof Error ? error.message : String(error),
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json(
       { message: "Comment added successfully" },

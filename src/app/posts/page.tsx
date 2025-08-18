@@ -29,7 +29,7 @@ export default function PostsPage() {
     fetchPosts();
   }, []);
 
-  const handleDeletePost = async (postId: string) => {
+  const handleDeletePost = async (postId: number) => {
     const { error } = await deletePost(postId);
     if (error) {
       toast.error(error);
@@ -98,9 +98,10 @@ export default function PostsPage() {
         </Box>
       )}
 
-      {isCreating && (
+      {isCreating && user && user.id && (
         <Box mb={3} mt={3}>
           <PostForm
+            initialData={{ user_id: user.id }}
             onCancel={() => setIsCreating(false)}
             onSuccess={() => {
               setIsCreating(false);

@@ -4,7 +4,7 @@ import { Box, Typography, Divider } from "@mui/material";
 import CommentsList from "./CommentsList";
 
 interface CommentsProps {
-  postId: string;
+  postId: number;
   preview?: boolean;
   maxPreviewComments?: number;
   showTitle?: boolean;

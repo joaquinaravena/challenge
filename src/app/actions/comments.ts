@@ -5,14 +5,14 @@ import { createServerSupabaseClient } from "@/supabase";
 import { uploadImage } from "./upload";
 import { Comment } from "@/types/comments";
 
-export async function getComments(postId: string): Promise<Comment[]> {
+export async function getComments(postId: number): Promise<Comment[]> {
   const supabase = createServerSupabaseClient();
 
   const { data: comments, error: commentsError } = await supabase
     .from("comments")
     .select("*")
     .eq("post_id", postId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false });
 
   if (commentsError) throw commentsError;
 
@@ -47,7 +47,7 @@ export async function getComments(postId: string): Promise<Comment[]> {
 }
 
 export async function addComment(
-  postId: string,
+  postId: number,
   content: string,
   userId: string,
   file?: File
@@ -70,7 +70,7 @@ export async function addComment(
   }
 
   const commentData: {
-    post_id: string;
+    post_id: number;
     user_id: string;
     content: string;
     image_url?: string | null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PostFormData } from "@/types/posts";
 import { createPost } from "@/app/actions/posts";
 import ImageUpload from "./ImageUpload";
@@ -34,8 +34,23 @@ export default function PostForm({
   const [error, setError] = useState<string | null>(null);
   const [resetImage, setResetImage] = useState(false);
 
+  // Update formData when initialData changes
+  useEffect(() => {
+    if (initialData?.user_id && initialData.user_id.trim() !== "") {
+      setFormData((prev) => ({
+        ...prev,
+        user_id: initialData.user_id as string,
+      }));
+    }
+  }, [initialData?.user_id]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.user_id || formData.user_id.trim() === "") {
+      setError("User ID is required");
+      return;
+    }
 
     if (!formData.content.trim()) {
       setError("Please enter some content for your post");

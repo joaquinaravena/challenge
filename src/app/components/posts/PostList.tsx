@@ -10,7 +10,7 @@ interface PostListProps {
   hasMore?: boolean;
   onLoadMore?: () => void;
   onEdit?: (post: PostWithUser) => void;
-  onDelete?: (postId: string) => void;
+  onDelete?: (postId: number) => void;
   currentUserId?: string;
   className?: string;
 }

@@ -1,8 +1,8 @@
 import { User } from "./user";
 
 export interface Comment {
-  id: string;
-  post_id: string;
+  id: number;
+  post_id: number;
   content: string;
   image_url?: string | null;
   created_at: string;

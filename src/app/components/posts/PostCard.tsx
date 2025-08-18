@@ -19,7 +19,7 @@ import { formatDistanceToNow } from "date-fns";
 interface PostCardProps {
   post: PostWithUser;
   currentUserId?: string;
-  onDelete?: (postId: string) => void;
+  onDelete?: (postId: number) => void;
   showLink?: boolean;
 }
 
