@@ -121,6 +121,7 @@ npm run test
 
 ## Possible Improvements (if more time available)
 
+- Improved UI (it is really basic right now)
 - Real-time notifications
 - Advanced search and filtering
 - Pagination
@@ -128,3 +129,5 @@ npm run test
 - Mobile app (React Native)
 - Analytics dashboard
 - Better and more validations with Zod
+- Improved accesibility and checks with LightHouse
+- Implement the Light Theme and a switch to Dark Theme
