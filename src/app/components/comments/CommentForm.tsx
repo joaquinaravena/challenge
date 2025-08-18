@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/supabase/client/supabase";
 import ImageUpload from "../posts/ImageUpload";
-import { VALIDATION, ERROR_MESSAGES, SUCCESS_MESSAGES } from "@/constants";
+import { VALIDATION, SUCCESS_MESSAGES } from "@/constants";
+import { useFormSubmission, useCharacterCount } from "@/hooks";
+import ErrorMessage from "../ui/ErrorMessage";
 import {
   Box,
   TextField,
   Button,
-  Alert,
   Paper,
   Typography,
   CircularProgress,
@@ -28,22 +29,23 @@ export default function CommentForm({
   const { user } = useAuth();
   const [content, setContent] = useState("");
   const [image, setImage] = useState<File | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [resetImage, setResetImage] = useState(false);
+
+  const { isSubmitting, error, submitForm, clearError } = useFormSubmission();
+  const { isOverLimit, characterInfo } = useCharacterCount(
+    content,
+    VALIDATION.MAX_COMMENT_LENGTH
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!content.trim()) {
-      setError(ERROR_MESSAGES.COMMENT.TOO_SHORT);
+      clearError();
       return;
     }
 
-    setIsSubmitting(true);
-    setError(null);
-
-    try {
+    await submitForm(async () => {
       // Get the current session token
       const {
         data: { session },
@@ -79,32 +81,24 @@ export default function CommentForm({
       onCommentAdded?.();
 
       setTimeout(() => setResetImage(false), 100);
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to add comment";
-      setError(errorMessage);
-      toast.error(errorMessage);
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   };
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
-    if (error) setError(null);
+    if (error) clearError();
   };
 
   const handleImageChange = (file: File | null) => {
     setImage(file);
   };
 
-  const characterCount = content.length;
-  const isOverLimit = characterCount > VALIDATION.MAX_COMMENT_LENGTH;
-
   if (!user) {
     return (
       <Paper elevation={1} sx={{ p: 3, mb: 3 }}>
-        <Alert severity="info">Please log in to add a comment</Alert>
+        <Typography variant="body1" color="text.secondary" textAlign="center">
+          Please log in to add a comment
+        </Typography>
       </Paper>
     );
   }
@@ -128,11 +122,7 @@ export default function CommentForm({
             multiline
             rows={3}
             error={!!error || isOverLimit}
-            helperText={
-              error || isOverLimit
-                ? error || ERROR_MESSAGES.COMMENT.TOO_LONG
-                : `${characterCount}/${VALIDATION.MAX_COMMENT_LENGTH} characters`
-            }
+            helperText={error || characterInfo}
             inputProps={{
               maxLength: VALIDATION.MAX_COMMENT_LENGTH,
             }}
@@ -144,11 +134,7 @@ export default function CommentForm({
           <ImageUpload onImageChange={handleImageChange} reset={resetImage} />
         </Box>
 
-        {error && (
-          <Box mb={2}>
-            <Alert severity="error">{error}</Alert>
-          </Box>
-        )}
+        <ErrorMessage error={error} title="Comment Error" />
 
         <Box display="flex" justifyContent="flex-end">
           <Button
