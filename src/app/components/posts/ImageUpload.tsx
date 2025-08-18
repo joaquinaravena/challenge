@@ -2,8 +2,9 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Box, IconButton, Paper, Typography } from "@mui/material";
+import { Box, IconButton, Paper, Typography, Alert } from "@mui/material";
 import { PhotoCamera, Close } from "@mui/icons-material";
+import { validateImage } from "@/utils";
 
 interface ImageUploadProps {
   onImageChange: (file: File | null) => void;
@@ -18,6 +19,7 @@ export default function ImageUpload({
 }: ImageUploadProps) {
   const [dragActive, setDragActive] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -32,6 +34,13 @@ export default function ImageUpload({
 
   const handleFile = (file: File) => {
     if (file && file.type.startsWith("image/")) {
+      const validation = validateImage(file);
+      if (!validation.isValid) {
+        setValidationError(validation.error || "Invalid image file");
+        return;
+      }
+
+      setValidationError(null);
       onImageChange(file);
       const reader = new FileReader();
       reader.onload = (e) => setPreview(e.target?.result as string);
@@ -68,6 +77,7 @@ export default function ImageUpload({
   const removeImage = () => {
     onImageChange(null);
     setPreview(null);
+    setValidationError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -82,6 +92,12 @@ export default function ImageUpload({
       <Typography variant="body2" fontWeight="medium" mb={1}>
         Add Image (Optional)
       </Typography>
+
+      {validationError && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {validationError}
+        </Alert>
+      )}
 
       {!preview ? (
         <Paper
@@ -108,7 +124,7 @@ export default function ImageUpload({
             or drag and drop
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            PNG, JPG, GIF up to 10MB
+            PNG, JPG, GIF, WebP up to 10MB
           </Typography>
           <input
             ref={fileInputRef}
