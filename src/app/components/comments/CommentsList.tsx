@@ -104,6 +104,7 @@ export default function CommentsList({
               fontSize: preview ? "0.75rem" : "1rem",
               bgcolor: "primary.main",
             }}
+            src={comment.user?.avatar_url || undefined}
           >
             {comment.user?.full_name?.[0] || comment.user?.email?.[0] || "?"}
           </Avatar>
