@@ -127,4 +127,4 @@ npm run test
 - User following system
 - Mobile app (React Native)
 - Analytics dashboard
-- Validations with Zod
+- Better and more validations with Zod
