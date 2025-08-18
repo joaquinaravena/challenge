@@ -110,7 +110,12 @@ npm run start    # Start production server
 npm run lint     # Linter
 ```
 
-## 🧪 Testing
+## Seeder
+
+- Seed DB creates some posts and comments as an example
+- Clear DB deletes all from the Database
+
+## Testing
 
 Currently, no automated tests are included.  
 If added in the future, they can be run with:
