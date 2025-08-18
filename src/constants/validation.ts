@@ -14,7 +14,7 @@ export const VALIDATION = {
     "image/gif",
     "image/webp",
   ] as const,
-  MAX_IMAGE_SIZE: 5 * 1024 * 1024, // 5MB
+  MAX_IMAGE_SIZE: 10 * 1024 * 1024, // 10MB
   MAX_IMAGE_DIMENSIONS: {
     width: 4000,
     height: 4000,
