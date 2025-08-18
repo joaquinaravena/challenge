@@ -32,7 +32,8 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         content:
           "¡Hola a todos! Este es mi primer post en esta plataforma. Me encanta compartir ideas y conectar con gente interesante.",
-        image_url: null,
+        image_url:
+          "https://ifftrfxyzcmdnilbpiqq.supabase.co/storage/v1/object/public/images/imagen-default.jpg",
         created_at: new Date().toISOString(),
       },
       {
@@ -71,6 +72,8 @@ export async function POST(request: NextRequest) {
         post_id: posts[0].id,
         user_id: user.id,
         content: "¡Bienvenido! Me alegra que te hayas unido a la comunidad.",
+        image_url:
+          "https://ifftrfxyzcmdnilbpiqq.supabase.co/storage/v1/object/public/images/istockphoto-166376007-612x612.jpg",
         created_at: new Date().toISOString(),
       },
       {

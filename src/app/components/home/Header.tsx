@@ -75,6 +75,10 @@ export default function Header() {
           type: "success",
           text: `Base poblada: ${result.data.posts} posts, ${result.data.comments} comentarios`,
         });
+        // Refresh the page after successful seed
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         setMessage({
           type: "error",
@@ -123,6 +127,10 @@ export default function Header() {
           type: "success",
           text: "Base vaciada exitosamente",
         });
+        // Refresh the page after successful clear
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         setMessage({
           type: "error",
