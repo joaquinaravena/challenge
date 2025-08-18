@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { uploadImage } from "./upload";
 import { PostFormData, PostWithUser } from "@/types/posts";
 import { createServerSupabaseClient } from "@/supabase";
+import { VALIDATION } from "@/constants";
 
 export interface Post {
   id: string;
@@ -21,24 +22,48 @@ export interface CreatePostResult {
 }
 
 export async function createPost(formData: PostFormData): Promise<void> {
-  const supabase = createServerSupabaseClient();
-  let imageUrl = null;
-  if (formData.image) {
-    const {
-      success,
-      url,
-      error: uploadError,
-    } = await uploadImage(formData.image);
-    if (!success) throw new Error("Failed to upload image" + uploadError);
-    imageUrl = url || null;
+  try {
+    const supabase = createServerSupabaseClient();
+    let imageUrl = null;
+
+    if (formData.image) {
+      if (formData.image.size > VALIDATION.MAX_IMAGE_SIZE) {
+        throw new Error(
+          "Image file is too large. Please use an image smaller than 5MB."
+        );
+      }
+
+      const {
+        success,
+        url,
+        error: uploadError,
+      } = await uploadImage(formData.image);
+
+      if (!success) {
+        throw new Error(`Failed to upload image: ${uploadError}`);
+      }
+
+      imageUrl = url || null;
+    }
+
+    const { error } = await supabase.from("posts").insert({
+      user_id: formData.user_id,
+      content: formData.content,
+      image_url: imageUrl || null,
+    });
+
+    if (error) {
+      throw new Error(`Database error: ${error.message}`);
+    }
+
+    revalidatePath("/posts");
+  } catch (error) {
+    // Re-throw with better error message
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("An unexpected error occurred while creating the post");
   }
-  const { error } = await supabase.from("posts").insert({
-    user_id: formData.user_id,
-    content: formData.content,
-    image_url: imageUrl || null,
-  });
-  revalidatePath("/posts");
-  if (error) throw error;
 }
 
 export async function getPosts(): Promise<PostWithUser[]> {
