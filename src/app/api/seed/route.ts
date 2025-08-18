@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       {
         user_id: user.id,
         content:
-          "¡Hola a todos! Este es mi primer post en esta plataforma. Me encanta compartir ideas y conectar con gente interesante.",
+          "Hello everyone! This is my first post on this platform. I love sharing ideas and connecting with interesting people.",
         image_url:
           "https://ifftrfxyzcmdnilbpiqq.supabase.co/storage/v1/object/public/images/imagen-default.jpg",
         created_at: new Date().toISOString(),
@@ -39,14 +39,14 @@ export async function POST(request: NextRequest) {
       {
         user_id: user.id,
         content:
-          "Acabo de descubrir una nueva tecnología increíble. ¿Alguien más está experimentando con las últimas tendencias en desarrollo web?",
+          "I just discovered an incredible new technology. Is anyone else experimenting with the latest web development trends?",
         image_url: null,
         created_at: new Date().toISOString(),
       },
       {
         user_id: user.id,
         content:
-          "Reflexionando sobre el futuro del desarrollo de software. La IA está cambiando todo, pero la creatividad humana sigue siendo fundamental.",
+          "Reflecting on the future of software development. AI is changing everything, but human creativity remains fundamental.",
         image_url: null,
         created_at: new Date().toISOString(),
       },
