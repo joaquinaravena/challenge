@@ -1,10 +1,10 @@
+import { User } from "./user";
+
 export interface Comment {
-  id: string;
-  user_id: string;
-  post_id: string;
+  id: number;
+  post_id: number;
   content: string;
-  image_url: string | null;
+  image_url?: string | null;
   created_at: string;
-  updated_at?: string;
-  deleted_at?: string;
+  user: User;
 }

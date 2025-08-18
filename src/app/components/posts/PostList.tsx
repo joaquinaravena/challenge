@@ -1,19 +1,8 @@
 "use client";
 
 import { PostWithUser } from "@/types/posts";
-import {
-  Box,
-  Typography,
-  Button,
-  IconButton,
-  CircularProgress,
-  Card,
-  CardContent,
-  CardMedia,
-  Chip,
-} from "@mui/material";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { formatLocalTime } from "@/helpers/FormatLocalTime";
+import { Box, Typography, Button, CircularProgress } from "@mui/material";
+import PostCard from "./PostCard";
 
 interface PostListProps {
   posts: PostWithUser[];
@@ -21,7 +10,7 @@ interface PostListProps {
   hasMore?: boolean;
   onLoadMore?: () => void;
   onEdit?: (post: PostWithUser) => void;
-  onDelete?: (postId: string) => void;
+  onDelete?: (postId: number) => void;
   currentUserId?: string;
   className?: string;
 }
@@ -60,70 +49,15 @@ export default function PostList({
       sx={{ display: "flex", flexDirection: "column", gap: 2 }}
     >
       {posts.map((post) => (
-        <Card
+        <PostCard
           key={post.id}
-          variant="outlined"
-          sx={{
-            minHeight: post.image_url ? 400 : 200,
-            maxHeight: post.image_url ? 600 : 300,
-          }}
-        >
-          <CardContent>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                mb: 1,
-              }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography variant="subtitle1" fontWeight="bold">
-                  {post.user.full_name || post.user.email || "Anonymous"}
-                </Typography>
-                <Chip
-                  label={formatLocalTime(post.created_at)}
-                  size="small"
-                  variant="outlined"
-                  sx={{ fontSize: "0.75rem" }}
-                />
-              </Box>
-              {currentUserId === post.user_id && (
-                <Box sx={{ display: "flex", gap: 1 }}>
-                  <IconButton size="small" onClick={() => onDelete?.(post.id)}>
-                    <DeleteOutlineIcon />
-                  </IconButton>
-                </Box>
-              )}
-            </Box>
-
-            <Typography variant="body1" sx={{ mb: post.image_url ? 2 : 0 }}>
-              {post.content}
-            </Typography>
-
-            {post.image_url && (
-              <Box sx={{ mt: 2 }}>
-                <CardMedia
-                  component="img"
-                  image={post.image_url}
-                  alt="Post image"
-                  sx={{
-                    width: "100%",
-                    maxHeight: 300,
-                    objectFit: "contain",
-                    borderRadius: 1,
-                    cursor: "pointer",
-                    backgroundColor: "rgba(0, 0, 0, 0.04)",
-                  }}
-                  onClick={() =>
-                    post.image_url && window.open(post.image_url, "_blank")
-                  }
-                />
-              </Box>
-            )}
-          </CardContent>
-        </Card>
+          post={post}
+          currentUserId={currentUserId}
+          onDelete={onDelete}
+          showLink={true}
+        />
       ))}
+      {/* TODO: Implement load more posts with pagination */}
       {hasMore && (
         <Box textAlign="center" py={2}>
           <Button variant="outlined" onClick={onLoadMore} disabled={isLoading}>

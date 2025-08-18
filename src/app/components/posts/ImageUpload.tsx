@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Box, IconButton, Paper, Typography } from "@mui/material";
 import { PhotoCamera, Close } from "@mui/icons-material";
@@ -8,15 +8,27 @@ import { PhotoCamera, Close } from "@mui/icons-material";
 interface ImageUploadProps {
   onImageChange: (file: File | null) => void;
   className?: string;
+  reset?: boolean;
 }
 
 export default function ImageUpload({
   onImageChange,
   className = "",
+  reset = false,
 }: ImageUploadProps) {
   const [dragActive, setDragActive] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (reset) {
+      setPreview(null);
+      setDragActive(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }, [reset]);
 
   const handleFile = (file: File) => {
     if (file && file.type.startsWith("image/")) {

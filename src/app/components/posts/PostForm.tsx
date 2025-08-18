@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PostFormData } from "@/types/posts";
 import { createPost } from "@/app/actions/posts";
 import ImageUpload from "./ImageUpload";
-import { useAuth } from "@/contexts/AuthContext";
 import {
   Alert,
   Box,
@@ -22,22 +21,36 @@ interface PostFormProps {
 }
 
 export default function PostForm({
-  onCancel,
-  onSuccess,
   initialData,
+  onSuccess,
+  onCancel,
 }: PostFormProps) {
-  const { user } = useAuth();
-
   const [formData, setFormData] = useState<PostFormData>({
-    user_id: user?.id || "",
-    content: initialData?.content || "",
-    image: initialData?.image || null,
+    user_id: initialData?.user_id || "",
+    content: "",
+    image: null,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetImage, setResetImage] = useState(false);
+
+  // Update formData when initialData changes
+  useEffect(() => {
+    if (initialData?.user_id && initialData.user_id.trim() !== "") {
+      setFormData((prev) => ({
+        ...prev,
+        user_id: initialData.user_id as string,
+      }));
+    }
+  }, [initialData?.user_id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.user_id || formData.user_id.trim() === "") {
+      setError("User ID is required");
+      return;
+    }
 
     if (!formData.content.trim()) {
       setError("Please enter some content for your post");
@@ -54,9 +67,12 @@ export default function PostForm({
         content: "",
         image: null,
       });
+      setResetImage(true);
       if (onSuccess) {
         onSuccess();
       }
+
+      setTimeout(() => setResetImage(false), 100);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create post");
     } finally {
@@ -104,7 +120,7 @@ export default function PostForm({
         </Box>
 
         <Box mb={2}>
-          <ImageUpload onImageChange={handleImageChange} />
+          <ImageUpload onImageChange={handleImageChange} reset={resetImage} />
         </Box>
 
         {error && (
